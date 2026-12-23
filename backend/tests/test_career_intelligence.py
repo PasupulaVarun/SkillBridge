@@ -162,7 +162,7 @@ def test_authenticated_student_end_to_end_career_workflow(client):
 
     resume = client.post(
         "/api/resume/analyze",
-        files={"file": ("resume.txt", b"Python SQL Pandas Education Projects GitHub", "text/plain")},
+        files={"file": ("resume.txt", b"Python SQL Pandas Education Computer Science Projects GitHub. Built a student analytics dashboard and documented the project with practical examples.", "text/plain")},
         data={"job_description": "AI/ML Engineer Python SQL Machine Learning Scikit-learn"},
     )
     assert resume.status_code == 200
