@@ -3,7 +3,7 @@ try {
   const stagingApi = new URLSearchParams(window.location.search).get("api");
   if (stagingApi) {
     const parsedApi = new URL(stagingApi);
-    if (parsedApi.protocol === "https:" && parsedApi.hostname.endsWith(".onrender.com") && parsedApi.pathname === "/api") {
+    if (parsedApi.protocol === "https:" && parsedApi.hostname === "skillbridge-api-staging.onrender.com" && parsedApi.pathname === "/api") {
       window.SKILLBRIDGE_API = parsedApi.origin + "/api";
     }
   }
