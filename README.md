@@ -2,7 +2,7 @@
 
 A full-stack SIH-ready platform connecting **Students, Academicians, Industries and Institutions** through skill profiling, intelligent opportunity matching, collaboration and analytics.
 
-## v10 release
+## Phase 3 — AI Career Intelligence (in progress)\n- Personalized career path ranking and selectable target roles\n- Staged skill-gap roadmaps and catalogue-linked learning recommendations\n- Resume extraction for PDF, DOCX and TXT with job-description skill comparison\n- Target-role interview question sets and saved self-assessment practice\n- Explainable career-readiness estimate using profile, skills, learning, portfolio and interview evidence\n- Resume contents are processed in memory and are not persisted\n- Resume analysis currently uses transparent NLP skill extraction and rule-based checks, not a generative AI reviewer\n\n## v10 release
 - Responsive dark glassmorphism frontend
 - Role-based authentication and session tokens
 - Student assessment, skill profile, recommendations and applications
@@ -44,7 +44,7 @@ SkillBridge/
 ├── app.js
 ├── api.js
 ├── backend/
-│   ├── main.py
+│   ├── main.py\n│   ├── career_engine.py
 │   ├── embedding_service.py
 │   ├── requirements.txt
 │   └── Dockerfile

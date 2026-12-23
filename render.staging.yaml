@@ -1,0 +1,21 @@
+# Isolated Phase 3 staging resources. Deploy this blueprint separately from render.yaml.
+services:
+  - type: web
+    name: skillbridge-api-staging
+    runtime: docker
+    rootDir: backend
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: skillbridge-db-staging
+          property: connectionString
+      - key: FRONTEND_ORIGIN
+        sync: false
+    healthCheckPath: /api/health
+
+databases:
+  - name: skillbridge-db-staging
+    plan: free
+    databaseName: skillbridge_staging
+    user: skillbridge_staging

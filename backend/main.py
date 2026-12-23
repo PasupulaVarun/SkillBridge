@@ -2,9 +2,10 @@ from datetime import datetime, timedelta, timezone
 import hashlib, secrets, re, os, json, urllib.parse, urllib.request, asyncio
 from fastapi.responses import StreamingResponse
 from typing import Optional, List
-from fastapi import FastAPI, Depends, HTTPException, Header, Cookie, Response
+from fastapi import FastAPI, Depends, HTTPException, Header, Cookie, Response, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, EmailStr
+from career_engine import analyze_resume_text, build_career_intelligence, build_interview_questions, extract_resume_text
 from sqlalchemy import create_engine, String, Integer, Float, Text, select, func, text as sql_text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session, sessionmaker
 try:
@@ -91,6 +92,23 @@ if PGVECTOR_ENABLED:
         content:Mapped[str]=mapped_column(Text)
         embedding:Mapped[list]=mapped_column(Vector(1536))
         updated_at:Mapped[str]=mapped_column(String(50),default=lambda:datetime.now(timezone.utc).isoformat())
+
+class CareerGoal(Base):
+    __tablename__="career_goals"
+    id:Mapped[int]=mapped_column(Integer,primary_key=True)
+    user_id:Mapped[int]=mapped_column(Integer,unique=True,index=True)
+    target_role:Mapped[str]=mapped_column(String(120))
+    updated_at:Mapped[str]=mapped_column(String(50),default=lambda:datetime.now(timezone.utc).isoformat())
+class InterviewPractice(Base):
+    __tablename__="interview_practice"
+    id:Mapped[int]=mapped_column(Integer,primary_key=True)
+    user_id:Mapped[int]=mapped_column(Integer,index=True)
+    skill:Mapped[str]=mapped_column(String(120))
+    question:Mapped[str]=mapped_column(Text)
+    self_rating:Mapped[int]=mapped_column(Integer)
+    notes:Mapped[str]=mapped_column(Text,default="")
+    created_at:Mapped[str]=mapped_column(String(50),default=lambda:datetime.now(timezone.utc).isoformat())
+
 Base.metadata.create_all(engine)
 
 app=FastAPI(title="SkillBridge API",version="2.0.0")
@@ -181,6 +199,15 @@ class PasswordChange(BaseModel):
     current_password:str=Field(min_length=6)
     new_password:str=Field(min_length=8)
 class CollaborationIn(BaseModel): title:str; kind:str="Workshop"; provider:str=""; description:str=""; target_role:str="Student"
+
+class CareerGoalIn(BaseModel):
+    target_role:str=Field(min_length=2,max_length=120)
+class InterviewPracticeIn(BaseModel):
+    skill:str=Field(min_length=1,max_length=120)
+    question:str=Field(min_length=5,max_length=1200)
+    self_rating:int=Field(ge=1,le=5)
+    notes:str=Field(default="",max_length=2000)
+
 
 def op(o):
     category="skillbridge_industry" if o.owner_id else "demo"
@@ -477,6 +504,66 @@ def skill_gaps(u:User=Depends(role("Student")),s:Session=Depends(db)):
         matched=[x for x in parts(item.skills) if norm(x) in gap_keys]
         if matched: learning.append({"id":item.id,"title":item.title,"kind":item.kind,"provider":item.provider,"skills":parts(item.skills),"target_gaps":matched})
     return {"current_skills":sorted(have),"priority_gaps":[{"skill":self_reported.get(k,k),"market_demand":n,"priority":min(100,40+n*10+(10 if k in self_reported else 0)),"self_reported":k in self_reported} for k,n in gaps[:10]],"recommended_learning":learning[:10]}
+
+# Phase 3 career intelligence endpoints. Uploaded resume text is processed in memory only.
+@app.get("/api/career-intelligence")
+def career_intelligence(u:User=Depends(role("Student")),s:Session=Depends(db)):
+    p=s.scalar(select(SkillProfile).where(SkillProfile.owner_id==u.id))
+    profile=prof(p) if p else {"skills":[],"gaps":[],"interests":[],"technical_score":0,"soft_score":0}
+    goal=s.scalar(select(CareerGoal).where(CareerGoal.user_id==u.id))
+    enrollments=s.scalars(select(Enrollment).where(Enrollment.user_id==u.id)).all()
+    learning=[]
+    for e in enrollments:
+        item=s.get(LearningItem,e.item_id)
+        if item: learning.append({"title":item.title,"skills":parts(item.skills),"progress":e.progress,"status":e.status})
+    portfolio=s.scalars(select(PortfolioItem).where(PortfolioItem.user_id==u.id)).all()
+    practice=s.scalars(select(InterviewPractice).where(InterviewPractice.user_id==u.id)).all()
+    gap_data=skill_gaps(u,s)
+    return build_career_intelligence(profile,gap_data,learning,[{"title":x.title,"skills":parts(x.skills),"verified":x.verified} for x in portfolio],[{"skill":x.skill,"rating":x.self_rating} for x in practice],goal.target_role if goal else None)
+
+@app.put("/api/career-goal")
+def save_career_goal(x:CareerGoalIn,u:User=Depends(role("Student")),s:Session=Depends(db)):
+    from career_engine import CAREER_PATHS
+    if x.target_role not in CAREER_PATHS: raise HTTPException(400,"Choose a supported career path.")
+    goal=s.scalar(select(CareerGoal).where(CareerGoal.user_id==u.id))
+    if not goal: goal=CareerGoal(user_id=u.id,target_role=x.target_role);s.add(goal)
+    else: goal.target_role=x.target_role
+    goal.updated_at=datetime.now(timezone.utc).isoformat();s.commit()
+    return {"target_role":goal.target_role,"updated_at":goal.updated_at}
+
+@app.post("/api/resume/analyze")
+async def resume_analyze(file:UploadFile=File(...),target_role:str=Form(default=""),job_description:str=Form(default=""),u:User=Depends(role("Student")),s:Session=Depends(db)):
+    name=(file.filename or "").lower()
+    if not name.endswith((".pdf",".docx",".txt")): raise HTTPException(415,"Upload a PDF, DOCX or TXT resume.")
+    raw=await file.read(3*1024*1024+1)
+    if len(raw)>3*1024*1024: raise HTTPException(413,"Resume must be 3 MB or smaller.")
+    try: extracted=extract_resume_text(name,raw)
+    except ValueError as e: raise HTTPException(422,str(e))
+    if len(extracted.strip())<80: raise HTTPException(422,"Could not extract enough readable text. Try a text-based PDF or DOCX.")
+    p=s.scalar(select(SkillProfile).where(SkillProfile.owner_id==u.id))
+    profile=prof(p) if p else {"skills":[],"interests":[],"technical_score":0,"soft_score":0}
+    result=analyze_resume_text(extracted,profile,(job_description.strip()[:12000] or target_role.strip()))
+    result["filename"]=file.filename
+    result["privacy"]="Resume text was analyzed in memory and was not saved."
+    return result
+
+@app.get("/api/interview/questions")
+def interview_questions(target_role:str="",u:User=Depends(role("Student")),s:Session=Depends(db)):
+    p=s.scalar(select(SkillProfile).where(SkillProfile.owner_id==u.id))
+    profile=prof(p) if p else {"skills":[],"gaps":[],"interests":[]}
+    goal=s.scalar(select(CareerGoal).where(CareerGoal.user_id==u.id))
+    role_name=target_role or (goal.target_role if goal else "Software Engineer")
+    gaps=skill_gaps(u,s)
+    intel=build_career_intelligence(profile,gaps,[],[],[],role_name)
+    questions=build_interview_questions(role_name,[{"skill":x,"priority":0} for x in intel.get("missing_skills",[])]+gaps.get("priority_gaps",[]),profile.get("skills",[]))
+    return {"target_role":role_name,"questions":questions}
+
+@app.post("/api/interview/practice",status_code=201)
+def save_interview_practice(x:InterviewPracticeIn,u:User=Depends(role("Student")),s:Session=Depends(db)):
+    row=InterviewPractice(user_id=u.id,skill=x.skill,question=x.question,self_rating=x.self_rating,notes=x.notes)
+    s.add(row);s.commit();s.refresh(row)
+    return {"id":row.id,"skill":row.skill,"self_rating":row.self_rating,"created_at":row.created_at}
+
 @app.get("/api/analytics")
 def analytics(u:User=Depends(role("Institution")),s:Session=Depends(db)):
     students=s.scalar(select(func.count(User.id)).where(User.role=="Student")) or 0; profiles=s.scalar(select(func.count(SkillProfile.id))) or 0; opportunities=s.scalar(select(func.count(Opportunity.id)).where(Opportunity.status!="Closed")) or 0; apps=s.scalar(select(func.count(Application.id))) or 0; selected=s.scalar(select(func.count(Application.id)).where(Application.status=="Selected")) or 0
