@@ -64,10 +64,11 @@ function sbRecommendationCard(o,index){
   const breakdown=o.score_breakdown?'<details class="sb-card-breakdown"><summary>How this score was calculated</summary>'+sbBreakdown(o.score_breakdown)+'</details>':"";
   return '<article class="card sb-recommendation-card sb-reveal '+(isBest?'sb-best-recommendation':'')+'">'+(isBest?'<div class="sb-best-label">✦ BEST MATCH FOR YOU</div>':"")+'<div class="sb-rec-top"><div class="sb-rec-title"><div class="sb-rec-badges">'+(o.source_category?sourceBadge(o):'<span class="tag">SkillBridge opportunity</span>')+'<span class="tag">'+sbEsc(o.type||"Opportunity")+'</span></div><h3>'+sbEsc(o.title||"Untitled opportunity")+'</h3><p class="muted">'+sbEsc(o.provider||o.company||"SkillBridge")+' · '+sbEsc(o.location||"Flexible")+'</p></div>'+sbScoreRing(o.match,"small")+'</div><div class="sb-rec-skills">'+skills.slice(0,7).map(x=>'<span class="tag">'+sbEsc(x)+'</span>').join("")+'</div><div class="sb-rec-metrics"><div><span>Skill coverage</span><b>'+sbPct(o.skill_coverage)+'%</b></div><div><span>Overall match</span><b>'+sbPct(o.match)+'%</b></div></div><div class="sb-track sb-rec-track"><i style="width:'+sbPct(o.match)+'%"></i></div><div class="sb-rec-skill-grid"><div><b><span class="sb-skill-dot matched"></span>Skills you have</b><p>'+sbEsc(matched.join(" · ")||"No direct matches yet")+'</p></div><div><b><span class="sb-skill-dot missing"></span>Skills to build</b><p>'+sbEsc(missing.join(" · ")||"No listed gaps — review the full requirements")+'</p></div></div>'+breakdown+'<div class="sb-rec-footer"><span class="match">'+sbPct(o.match)+'% match</span>'+action+'</div></article>';
 }
+const sbOriginalOpCard=opCard;
 opCard = function(o){
   const recommended=Boolean(o.is_recommended),rank=Number(o.rank||0);
   if(recommended) return sbRecommendationCard(o,rank?rank-1:0);
-  return sbRecommendationCard(o,999);
+  return sbOriginalOpCard(o);
 };
 
 studentDash = function(){
@@ -91,12 +92,12 @@ academicDash = async function(){
   state.collaborations=items||[];
   const active=state.collaborations.filter(x=>String(x.status||"").toLowerCase()!=="closed").length;
   const kinds=state.collaborations.reduce((a,x)=>{const k=x.kind||"Program";a[k]=(a[k]||0)+1;return a;},{});
-  return '<div class="sb-welcome sb-reveal"><div><span class="eyebrow">ACADEMICIAN WORKSPACE</span><h2>Academia × Industry</h2><p class="muted">Discover research, training and mentorship opportunities connected to industry.</p></div><button class="btn-sm" onclick="go(\'Collaboration Hub\')">Open collaboration hub →</button></div><div class="grid grid4 sb-kpis">'+sbStat("Available programs",items.length,"Connected opportunities")+sbStat("Active programs",active,"Current status")+sbStat("Program categories",Object.keys(kinds).length,"Research, training and more")+sbStat("Your role",0,"Academician portal")+'</div><div class="sb-dashboard-lower"><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">PROGRAM MIX</span><h2>Available program types</h2></div></div>'+sbDemandChart(Object.entries(kinds).sort((a,b)=>b[1]-a[1]),"programs")+'</section><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">RECENT PROGRAMS</span><h2>Explore opportunities</h2></div></div>'+(items.slice(0,5).map(x=>'<div class="sb-listing-row"><div><b>'+sbEsc(x.title)+'</b><span>'+sbEsc(x.kind)+' · '+sbEsc(x.provider)+'</span></div><span class="tag">'+sbEsc(x.status||"Available")+'</span></div>').join("")||'<div class="sb-chart-empty"><b>No programs available yet</b><p class="muted">New collaborations will appear here when published.</p></div>')+'</section></div>';
+  return '<div class="sb-welcome sb-reveal"><div><span class="eyebrow">ACADEMICIAN WORKSPACE</span><h2>Academia × Industry</h2><p class="muted">Discover research, training and mentorship opportunities connected to industry.</p></div><button class="btn-sm" onclick="go(\'Collaboration Hub\')">Open collaboration hub →</button></div><div class="grid grid4 sb-kpis">'+sbStat("Available programs",items.length,"Connected opportunities")+sbStat("Active programs",active,"Current status")+sbStat("Program categories",Object.keys(kinds).length,"Research, training and more")+sbStat("Student-facing",items.filter(x=>["Student","All"].includes(x.target_role)).length,"Programs open to students")+'</div><div class="sb-dashboard-lower"><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">PROGRAM MIX</span><h2>Available program types</h2></div></div>'+sbDemandChart(Object.entries(kinds).sort((a,b)=>b[1]-a[1]),"programs")+'</section><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">RECENT PROGRAMS</span><h2>Explore opportunities</h2></div></div>'+(items.slice(0,5).map(x=>'<div class="sb-listing-row"><div><b>'+sbEsc(x.title)+'</b><span>'+sbEsc(x.kind)+' · '+sbEsc(x.provider)+'</span></div><span class="tag">'+sbEsc(x.status||"Available")+'</span></div>').join("")||'<div class="sb-chart-empty"><b>No programs available yet</b><p class="muted">New collaborations will appear here when published.</p></div>')+'</section></div>';
 };
 
 institutionDash = function(){
   const a=state.analytics||{},supply=a.top_student_skills||[],demand=a.industry_demand||[];
-  return '<div class="sb-welcome sb-reveal"><div><span class="eyebrow">INSTITUTION WORKSPACE</span><h2>Institution skill intelligence</h2><p class="muted">Compare student skill supply with industry demand using connected platform data.</p></div><button class="btn-sm" onclick="go(\'Reports\')">View institution report →</button></div><div class="grid grid4 sb-kpis">'+sbStat("Students",a.students??"—","Registered accounts")+sbStat("Profiles",a.profiles??"—",sbPct(a.profile_completion)+"% coverage")+sbStat("Applications",a.applications??"—","Tracked applications")+sbStat("Selected",a.selected??"—","Employer-confirmed outcomes")+'</div><div class="sb-dashboard-lower"><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">STUDENT CAPABILITY</span><h2>Top skills in student profiles</h2></div></div>'+sbDemandChart(supply,"student profiles")+'</section><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">INDUSTRY SIGNAL</span><h2>Most requested skills</h2></div></div>'+sbDemandChart(demand,"opportunity listings")+'</section></div><div class="sb-insight-strip"><b>What to do next</b><span>Use the demand chart to identify curriculum areas where student skill coverage may need attention.</span></div>';
+  return '<div class="sb-welcome sb-reveal"><div><span class="eyebrow">INSTITUTION WORKSPACE</span><h2>Institution skill intelligence</h2><p class="muted">Compare student skill supply with industry demand using connected platform data.</p></div><button class="btn-sm" onclick="go(\'Reports\')">View institution report →</button></div><div class="grid grid4 sb-kpis">'+sbStat("Students",a.students??"—","Registered accounts")+sbStat("Profiles",a.profiles??"—",(a.profile_completion!==undefined?sbPct(a.profile_completion)+"%":"—")+" coverage")+sbStat("Applications",a.applications??"—","Tracked applications")+sbStat("Selected",a.selected??"—","Employer-confirmed outcomes")+'</div><div class="sb-dashboard-lower"><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">STUDENT CAPABILITY</span><h2>Top skills in student profiles</h2></div></div>'+sbDemandChart(supply,"student profiles")+'</section><section class="card sb-panel sb-reveal"><div class="sb-panel-heading"><div><span class="eyebrow">INDUSTRY SIGNAL</span><h2>Most requested skills</h2></div></div>'+sbDemandChart(demand,"opportunity listings")+'</section></div><div class="sb-insight-strip"><b>What to do next</b><span>Use the demand chart to identify curriculum areas where student skill coverage may need attention.</span></div>';
 };
 
 pages["Skill Gap Analytics"] = async function(){
@@ -200,3 +201,20 @@ document.addEventListener("click",event=>{
 });
 document.addEventListener("keydown",event=>{if(event.key==="Escape")sbCloseMobileNav();});
 window.addEventListener("resize",()=>{if(window.innerWidth>900)sbCloseMobileNav();});
+
+async function sbRunWithButton(button,label,action){
+  if(!button)return action();
+  if(button.disabled)return;
+  const original=button.textContent;
+  button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=label;
+  try{return await action();}
+  finally{if(button.isConnected){button.disabled=false;button.removeAttribute("aria-busy");button.textContent=original;}}
+}
+const sbOriginalApply=apply;
+apply=async function(id){return sbRunWithButton(document.activeElement?.closest("button"),"Submitting…",()=>sbOriginalApply(id));};
+const sbOriginalTrackMarketJob=trackMarketJob;
+trackMarketJob=async function(id){return sbRunWithButton(document.activeElement?.closest("button"),"Adding…",()=>sbOriginalTrackMarketJob(id));};
+const sbOriginalEnroll=enroll;
+enroll=async function(id){return sbRunWithButton(document.activeElement?.closest("button"),"Enrolling…",()=>sbOriginalEnroll(id));};
+const sbOriginalSaveAssessment=saveAssessment;
+saveAssessment=async function(){return sbRunWithButton($("assessmentSubmit"),"Saving profile…",()=>sbOriginalSaveAssessment());};
