@@ -6,3 +6,4 @@ email-validator==2.3.0
 python-multipart==0.0.20
 psycopg[binary]==3.2.13
 pgvector==0.4.1
+pypdf==5.4.0
