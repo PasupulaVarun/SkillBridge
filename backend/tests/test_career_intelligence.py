@@ -25,7 +25,7 @@ def client():
     session = TestingSession()
     student = api.User(
         name="Phase 3 Test Student",
-        email="phase3-test@example.invalid",
+        email="phase3-test@example.com",
         password_hash=api.hp("test-password"),
         role="Student",
         organization="Test",
@@ -65,7 +65,7 @@ def client():
     with TestClient(api.app) as test_client:
         login = test_client.post(
             "/api/auth/login",
-            json={"email": "phase3-test@example.invalid", "password": "test-password"},
+            json={"email": "phase3-test@example.com", "password": "test-password"},
         )
         assert login.status_code == 200
         test_client.headers.update({"Authorization": "Bearer " + login.json()["token"]})
