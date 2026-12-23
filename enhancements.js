@@ -133,6 +133,7 @@ render = async function(){
     content.innerHTML=html;
     content.removeAttribute("aria-busy");
     sbAnimateContent(content);
+    sbUpdateNotificationBadge();
   }catch(error){
     if(seq!==sbRenderSequence)return;
     console.error("SkillBridge page render failed:",error);
@@ -218,3 +219,40 @@ const sbOriginalEnroll=enroll;
 enroll=async function(id){return sbRunWithButton(document.activeElement?.closest("button"),"Enrolling…",()=>sbOriginalEnroll(id));};
 const sbOriginalSaveAssessment=saveAssessment;
 saveAssessment=async function(){return sbRunWithButton($("assessmentSubmit"),"Saving profile…",()=>sbOriginalSaveAssessment());};
+
+/* Persistent unread counts and live notification refresh for every portal. */
+const sbOriginalLoadBackendData=loadBackendData;
+loadBackendData=async function(){
+  await sbOriginalLoadBackendData();
+  if(state.role!=="Student"){
+    try{state.notifications=await apiGet("/notifications");}catch{state.notifications=[];}
+  }
+};
+function sbUpdateNotificationBadge(){
+  const button=Array.from(document.querySelectorAll("#sideNav button")).find(x=>x.textContent.trim().startsWith("Notifications"));
+  if(!button)return;
+  button.querySelector(".sb-nav-count")?.remove();
+  const unread=(state.notifications||[]).filter(n=>!n.is_read).length;
+  if(unread){const badge=document.createElement("span");badge.className="sb-nav-count";badge.textContent=unread>99?"99+":String(unread);button.appendChild(badge);}
+}
+const sbOriginalStartNotificationStream=startNotificationStream;
+startNotificationStream=function(){
+  if(notificationSource)notificationSource.close();
+  if(!state.user)return;
+  notificationSource=new EventSource(window.SKILLBRIDGE_API+"/notifications/stream",{withCredentials:true});
+  notificationSource.addEventListener("notification",event=>{
+    try{
+      const item=JSON.parse(event.data);
+      state.notifications=state.notifications||[];
+      if(!state.notifications.some(n=>String(n.id)===String(item.id)))state.notifications.unshift(item);
+      state.notifications=state.notifications.slice(0,50);
+      sbUpdateNotificationBadge();
+      toast((item.title||"New notification")+(item.message?": "+item.message:""));
+      if(state.page==="Notifications")render();
+    }catch(error){console.warn("Could not process notification event:",error);}
+  });
+  notificationSource.onerror=()=>{
+    if(notificationSource){notificationSource.close();notificationSource=null;}
+    setTimeout(()=>{if(state.user)startNotificationStream();},10000);
+  };
+};
