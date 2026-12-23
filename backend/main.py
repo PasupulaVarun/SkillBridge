@@ -553,7 +553,10 @@ def interview_questions(target_role:str="",u:User=Depends(role("Student")),s:Ses
     profile=prof(p) if p else {"skills":[],"gaps":[],"interests":[]}
     goal=s.scalar(select(CareerGoal).where(CareerGoal.user_id==u.id))
     role_name=target_role or (goal.target_role if goal else "Software Engineer")
-    return {"target_role":role_name,"questions":build_interview_questions(role_name,skill_gaps(u,s).get("priority_gaps",[]),profile.get("skills",[]))}
+    gaps=skill_gaps(u,s)
+    intel=build_career_intelligence(profile,gaps,[],[],[],role_name)
+    questions=build_interview_questions(role_name,[{"skill":x,"priority":0} for x in intel.get("missing_skills",[])]+gaps.get("priority_gaps",[]),profile.get("skills",[]))
+    return {"target_role":role_name,"questions":questions}
 
 @app.post("/api/interview/practice",status_code=201)
 def save_interview_practice(x:InterviewPracticeIn,u:User=Depends(role("Student")),s:Session=Depends(db)):
