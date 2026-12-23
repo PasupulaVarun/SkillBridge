@@ -61,16 +61,14 @@ def client():
         finally:
             db_session.close()
 
-    def override_current():
-        db_session = TestingSession()
-        try:
-            return db_session.get(api.User, student_id)
-        finally:
-            db_session.close()
-
     api.app.dependency_overrides[api.db] = override_db
-    api.app.dependency_overrides[api.current] = override_current
     with TestClient(api.app) as test_client:
+        login = test_client.post(
+            "/api/auth/login",
+            json={"email": "phase3-test@example.invalid", "password": "test-password"},
+        )
+        assert login.status_code == 200
+        test_client.headers.update({"Authorization": "Bearer " + login.json()["token"]})
         test_client.learning_id = learning_id
         yield test_client
     api.app.dependency_overrides.clear()
@@ -152,3 +150,33 @@ def test_interview_practice_is_saved_and_reflected_in_readiness(client):
     data = client.get("/api/career-intelligence").json()
     assert data["practice_count"] == 1
     assert data["readiness"]["dimensions"][-1]["score"] == 80
+
+
+def test_authenticated_student_end_to_end_career_workflow(client):
+    goal = client.put("/api/career-goal", json={"target_role": "AI/ML Engineer"})
+    assert goal.status_code == 200
+
+    intelligence = client.get("/api/career-intelligence")
+    assert intelligence.status_code == 200
+    assert intelligence.json()["target_role"] == "AI/ML Engineer"
+
+    resume = client.post(
+        "/api/resume/analyze",
+        files={"file": ("resume.txt", b"Python SQL Pandas Education Projects GitHub", "text/plain")},
+        data={"job_description": "AI/ML Engineer Python SQL Machine Learning Scikit-learn"},
+    )
+    assert resume.status_code == 200
+    assert resume.json()["resume_skill_coverage"] is not None
+
+    questions = client.get("/api/interview/questions")
+    assert questions.status_code == 200
+    question = questions.json()["questions"][0]
+    practice = client.post(
+        "/api/interview/practice",
+        json={"skill": question["skill"], "question": question["question"], "self_rating": 4, "notes": "End-to-end authenticated test"},
+    )
+    assert practice.status_code == 201
+
+    final = client.get("/api/career-intelligence")
+    assert final.status_code == 200
+    assert final.json()["practice_count"] == 1
