@@ -1,11 +1,4 @@
-/* The signed-in workspace retains its original theme. */
 #landing, #login {
-  --bg-canvas:var(--bg, #08151b); --bg-surface:#0d1b21; --border-subtle:#24383a;
-  --text-primary:#f4faf7; --text-secondary:#afc2bc;
-  --brand-primary:var(--accent, #45c78a); --brand-primary-hover:#64df9f;
-  --accent-match:#40bd7b; --accent-match-bg:#11372b; --match-ink:#81e8af;
-  --on-green:#061a14; --inset:#08161b;
-  --sb-radius:20px; --sb-line:1px solid var(--border-subtle);
   background:var(--bg-canvas); color:var(--text-primary); line-height:1.55;
   overflow-wrap:anywhere; color-scheme:dark;
 }

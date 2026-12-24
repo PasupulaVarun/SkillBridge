@@ -269,16 +269,46 @@
     <button type="button" id="registerTab" aria-pressed="false">Create account</button>
   </div>
   <form id="authForm" novalidate>
-    <div id="authNameWrap"><label for="authName">Full name</label><input id="authName" autocomplete="name" minlength="2"></div>
-    <div><label for="authEmail">Email</label><input id="authEmail" autocomplete="email" type="email" required></div>
-    <div><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" aria-describedby="sb-hint"><small id="sb-hint">At least 6 characters</small></div>
-    <div id="authRoleField"><label for="authRole">Portal</label><select id="authRole"><option>Student</option><option>Academician</option><option>Industry</option><option>Institution</option></select></div>
+    <div id="authNameWrap"><label for="authName">Full name</label><input id="authName" aria-describedby="authNameError" autocomplete="name" minlength="2"><small class="field-error" id="authNameError"></small></div>
+    <div><label for="authEmail">Email</label><input id="authEmail" aria-describedby="authEmailError" autocomplete="email" type="email" required><small class="field-error" id="authEmailError"></small></div>
+    <div><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" aria-describedby="sb-hint authPasswordError"><small class="field-error" id="authPasswordError"></small><small id="sb-hint">At least 6 characters</small></div>
+    <div id="authRoleField">
+      <span id="roleLabel">Portal</span><input type="hidden" id="authRole" value="Student">
+      <div class="role-options" role="group" aria-labelledby="roleLabel"><button type="button" data-pick="Student" aria-pressed="true">Student</button><button type="button" data-pick="Academician" aria-pressed="false">Academician</button><button type="button" data-pick="Industry" aria-pressed="false">Industry</button><button type="button" data-pick="Institution" aria-pressed="false">Institution</button></div>
+    </div>
     <div id="authOrgField"><label for="authOrg">Organization / Institution (optional)</label><input id="authOrg" autocomplete="organization"></div>
     <div id="sb-message" role="status" aria-atomic="true"></div>
     <button class="sb-button" id="authSubmit" type="submit">Login to SkillBridge →</button>
   </form>
+  <section class="demo-entry" aria-label="Quick Demo Login">
+    <h3>Quick Demo Login</h3>
+    <p>Explore a private sample workspace for 30 minutes.</p>
+    <div class="role-options"><button type="button" data-demo="Student">Student</button><button type="button" data-demo="Academician">Academician</button><button type="button" data-demo="Industry">Industry</button><button type="button" data-demo="Institution">Institution</button></div>
+  </section>
 </dialog>
-<section id="app" class="app hidden"><aside class="sidebar"><div class="brand"><span class="brand-mark">SB</span><span>SkillBridge</span></div><div class="role-pill" id="rolePill"></div><nav id="sideNav"></nav><div class="side-bottom"><button onclick="logout()">↪ Sign out</button></div></aside><main class="workspace"><header class="app-header"><button class="mobile-menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button><div><span class="eyebrow" id="pageEyebrow">PORTAL</span><h1 id="pageTitle">Dashboard</h1></div><div class="profile"><span class="avatar" id="avatar">S</span><div><b id="userName"></b><small id="userRole"></small></div></div></header><div id="content"></div></main></section>
+<section id="app" class="app hidden">
+  <div id="shade" aria-hidden="true"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Portal menu">
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#156643" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#7ff3ac"/></svg><span>Skill<span class="sb-green">Bridge</span></span><button id="closeMenu" aria-label="Close navigation">×</button></div>
+    <div class="role-pill" id="rolePill"></div>
+    <nav id="sideNav" aria-label="Portal pages"></nav>
+    <div class="side-bottom"><button id="signOut">Sign out</button></div>
+  </aside>
+  <main class="workspace" id="workspace">
+    <header class="app-header">
+      <button class="mobile-menu" id="openMenu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <div class="title"><span class="eyebrow" id="pageEyebrow">Portal</span><h1 id="pageTitle" tabindex="-1">Dashboard</h1></div>
+      <button id="inbox" class="icon-button" aria-label="Notifications" data-go="Notifications"></button>
+      <div class="profile"><span class="avatar" id="avatar"></span><div><b id="userName"></b><small id="userRole"></small></div></div>
+    </header>
+    <div id="content"></div>
+  </main>
+</section>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <header><h2 id="sheetTitle"></h2><button id="closeSheet" aria-label="Close details">×</button></header>
+  <div id="sheetBody"></div>
+  <div id="sheetStatus" role="status"></div>
+</dialog>
 <script src="api.js"></script><script src="app.js"></script><script src="market.js"></script><script src="enhancements.js"></script>
 <script src="landing.js"></script>
 </body></html>
