@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08151b">
   <title>SkillBridge | From college skills to career opportunities</title>
   <meta name="description" content="Explore how a student goes from a first project to a backend internship. Compare skill gaps and connect with faculty, employers and institutions.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +18,7 @@
   <a class="sb-skip" href="#sb-main">Skip to content</a>
   <header>
     <nav class="sb-wrap sb-nav" aria-label="Main">
-      <a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#4F46E5" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#6EE7B7"/></svg>SkillBridge</a>
+      <a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#156643" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#7ff3ac"/></svg><span>Skill<span class="sb-green">Bridge</span></span></a>
       <div class="sb-links"><a href="#how">Student journey</a><a href="#portals">Portals</a><a href="#features">How it works</a></div>
       <div class="sb-account"><button type="button" data-login>Login</button><button type="button" class="sb-button" data-register="">Get started <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
     </nav>
@@ -78,46 +79,144 @@
     </div>
     </div>
     <section id="how" class="sb-wrap sb-section">
-      <span class="sb-kicker">The student journey</span>
-      <h2>From first year to first role.</h2>
-      <p>Follow one student’s study planner as it grows into a portfolio project. This example tracks eight skills for a backend internship.</p>
       <div class="sb-story">
         <div class="sb-camera">
+          <div class="sb-landscape">
+            <svg class="sb-scene" viewBox="0 0 560 320" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="sb-sky" x2="0" y2="1">
+                  <stop stop-color="#08151b"/><stop offset=".45" stop-color="#104039"/>
+                  <stop offset=".82" stop-color="#42aa77"/><stop offset="1" stop-color="#0e4d45"/>
+                </linearGradient>
+                <linearGradient id="sb-bay" x2="0" y2="1">
+                  <stop stop-color="#17574a"/><stop offset=".42" stop-color="#0d302f"/><stop offset="1" stop-color="#08151b"/>
+                </linearGradient>
+                <linearGradient id="sb-stone">
+                  <stop stop-color="#246951"/><stop offset=".18" stop-color="#164c3d"/>
+                  <stop offset=".22" stop-color="#0a2427"/><stop offset="1" stop-color="#07161b"/>
+                </linearGradient>
+                <radialGradient id="sb-lamp">
+                  <stop stop-color="#eeffda"/><stop offset=".14" stop-color="#8affa9" stop-opacity=".93"/>
+                  <stop offset=".4" stop-color="#50ff94" stop-opacity=".36"/><stop offset="1" stop-color="#38ff90" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sb-trail">
+                  <stop stop-color="#45c78a" stop-opacity="0"/><stop offset=".76" stop-color="#57fa9c"/><stop offset="1" stop-color="#f4ffe3"/>
+                </linearGradient>
+                <pattern id="sb-stars" width="405" height="172" patternUnits="userSpaceOnUse">
+                  <path d="M13 37h1m61 13h1m23 46h1m-35 37h1m111-70h1m54 37h1m48-79h1m36 69h1m19-35h1m30 87h1m-219-26h1" stroke="#c9ffef" stroke-opacity=".48" stroke-linecap="round"/>
+                  <path d="M329 119h5m-2.5-2.5v5M143 31h3m-1.5-1.5v3" stroke="#abf8c9" stroke-width=".8"/>
+                </pattern>
+                <pattern id="sb-hills" width="940" height="280" patternUnits="userSpaceOnUse">
+                  <path d="M0 149l36 5 31 20 30 4 31 17 42-22 28 4 66-21 31-17 17 4 34-13 63 27 37 1 70 29 61-9 72 23 136-55 15 5 23-11 23 3 45-25 49 18 40 13v131H0Z" fill="#226456"/>
+                  <path d="M0 184l45-9 29-14 40 2 27-24 32-9 32 12 39 30 30-4 69 27 58-13 32-14 24 6 40-8 77 30 70 11 71-32 54 11 31-5 34 12 58-21 48 12v96H0Z" fill="#195047"/>
+                </pattern>
+                <pattern id="sb-windows" width="19" height="23" patternUnits="userSpaceOnUse">
+                  <path d="M2 4h2m2 0h2m6 0h2M2 9h2m6 0h2M6 14h2m6 0h2M2 19h2m4 0h2" stroke="#8defb2" opacity=".53"/>
+                  <path d="M14 19h2M6 9h2" stroke="#ffcb80" opacity=".72"/>
+                </pattern>
+                <path id="sb-towers" d="M0 260v-34h24v-15h11v-39h5v-6h8v6h5v52h9v-24h17v22h16v-37h7v-16h3v16h8v49h9v-29h25v47h9v-33h31v-21h13v10h9v13h21v-28h7v-33h14v-4h4v4h4v46h16v-21h5v-47l20-9v62h8v-45h10v-7h5v7h6v44h10v-35h11v46h8v-18h15v37h10v-42h17v23h20v-6h9v-16h12v23h14v-34h16v30h12v-51h5v-7h11v7h6v52h21v-31h15v36h14v-11h23v18h13v27Z"/>
+                <pattern id="sb-city" width="580" height="264" patternUnits="userSpaceOnUse">
+                  <use href="#sb-towers" fill="#0a2b2b"/><use href="#sb-towers" fill="url(#sb-windows)"/>
+                  <path d="M0 240h35v-10h47v10h100v-17h14v10h80v-7h60v-15h25v26h79v-11h36v12h104v22H0Z" fill="#091e21"/>
+                  <path d="M0 249h580" stroke="#ffda8d" stroke-dasharray="1 4 3 7" opacity=".7"/>
+                </pattern>
+                <pattern id="sb-waves" width="207" height="47" patternUnits="userSpaceOnUse">
+                  <path d="M1 2h31m12 4h84m24-4h31M10 17h22m52 3h12m4-1h44m-5-8h60M8 38h78m36 3h37m-85-9h79m22-3h29" stroke="#7cf6bc" stroke-width="1" opacity=".24"/>
+                  <path d="M1 24h63m-28-14h36m54 16h52m-16 11h45" stroke="#06171d" stroke-width="2" opacity=".54"/>
+                </pattern>
+                <pattern id="sb-truss" width="22" height="14" patternUnits="userSpaceOnUse">
+                  <path d="M0 0l11 14L22 0M0 0v14" stroke="#06181a" fill="none" stroke-width="2"/>
+                </pattern>
+                <!-- Each deck span joins the next at the same height. -->
+                <g id="sb-cable" fill="none">
+                  <path d="M0 52Q220 306 440 52" stroke="#092921" stroke-width="4"/>
+                  <path d="M0 51Q220 305 440 51" stroke="#75ef9c" stroke-width="1.4"/>
+                  <path d="M0 51Q220 305 440 51" stroke="#e1ffbd" stroke-width="2.5" stroke-linecap="round" stroke-dasharray=".1 11"/>
+                  <path stroke="#123d34" stroke-width="1.6" d="M22 76V205M44 98V205M66 117V205M88 133V205M110 147V205M132 159V205M154 168V205M176 174V205M198 178V205M220 179V205M242 178V205M264 174V205M286 168V205M308 159V205M330 147V205M352 133V205M374 117V205M396 98V205M418 76V205"/>
+                </g>
+                <g id="sb-leg">
+                  <path d="M-7 42h14l5 226h-24Z" fill="url(#sb-stone)" stroke="#081a1a" stroke-width="2"/>
+                  <path d="M-7 42l-4 164" stroke="#75ef9c" stroke-width="1.3"/>
+                  <path d="M-8 48H8M-8 58H8M-9 96H9M-10 147h20M-11 186h22M-11 239h22" stroke="#071719" stroke-width="3"/>
+                  <path d="M-4 42v-6h8v6" fill="#0b2924"/>
+                  <circle cy="35" r="17" fill="url(#sb-lamp)"/><circle cy="35" r="2" fill="#faffdc"/>
+                </g>
+                <g id="sb-span">
+                  <use href="#sb-cable" transform="translate(-26 4) scale(1 .97)" opacity=".68"/>
+                  <use href="#sb-leg" x="-26"/>
+                  <path d="M-27 54h27m-27 42h27m-27 51h27m-27 96h27" stroke="#0b2424" stroke-width="7"/>
+                  <path d="M-27 50h27m-27 42h27m-27 51h27" stroke="#3a935e" stroke-width="1.8"/>
+                  <use href="#sb-cable"/>
+                  <use href="#sb-leg"/>
+                  <path d="M-45 259h64l4 13h-72Z" fill="#071719"/><path d="M-45 259h64" stroke="#37795d" stroke-width="2"/>
+                  <path d="M-47 275h66m-56 4h41m-17 4h28m-49 6h33m-20 5h19" stroke="#06191b" stroke-width="2.5" opacity=".7"/>
+                  <path d="M-41 278h14m-4 8h9m-16 6h12m-1 11h6M6 279h9m-16 5h11m-4 11h6" stroke="#64eb91" opacity=".5"/>
+                </g>
+              </defs>
+              <rect x="-1600" width="3760" height="255" fill="url(#sb-sky)"/>
+              <g class="sb-skyline">
+                <rect x="-1700" width="4100" height="174" fill="url(#sb-stars)"/>
+                <circle cx="141" cy="96" r="104" fill="url(#sb-lamp)" opacity=".45"/>
+                <circle cx="141" cy="96" r="29" fill="#d4ffdf"/>
+                <rect x="-1700" width="4100" height="253" fill="url(#sb-hills)"/>
+              </g>
+              <g class="sb-horizon">
+                <rect x="-1700" width="4600" height="255" fill="url(#sb-city)"/>
+              </g>
+              <rect y="254" x="-1600" width="3760" height="66" fill="url(#sb-bay)"/>
+              <rect class="sb-water" y="254" x="-1800" width="5400" height="66" fill="url(#sb-waves)" opacity=".72"/>
+              <g class="sb-zoom">
+                <g class="sb-piers">
+                  <use href="#sb-span" x="-1480"/><use href="#sb-span" x="-1040"/>
+                  <use href="#sb-span" x="-600"/><use href="#sb-span" x="-160"/>
+                  <use href="#sb-span" x="280"/><use href="#sb-span" x="720"/>
+                  <use href="#sb-span" x="1160"/><use href="#sb-span" x="1600"/>
+                  <use href="#sb-span" x="2040"/><use href="#sb-span" x="2480"/>
+                  <use href="#sb-span" x="2920"/>
+                  <rect x="-1480" y="210" width="4840" height="14" fill="url(#sb-truss)"/>
+                  <path d="M-1480 223H3360M-1480 203H3360" stroke="#071d20" stroke-width="3"/>
+                  <path d="M-1480 208H3360" stroke="#061419" stroke-width="9"/>
+                  <path d="M-1480 202H3360" stroke="#65dc8e" stroke-width="2"/>
+                  <path d="M-1480 211H3360" stroke="#d0ffb1" stroke-width="2" stroke-dasharray="2 20"/>
+                  <path d="M-1480 207H3360" stroke="#246046" stroke-width="2" stroke-dasharray="14 5"/>
+                </g>
+                <g class="sb-traveller" transform="translate(280 206)">
+                  <rect x="-146" y="-2" width="146" height="4" rx="2" fill="url(#sb-trail)"/>
+                  <circle r="32" fill="url(#sb-lamp)"/><circle r="6" fill="#faffea"/>
+                </g>
+              </g>
+            </svg>
+          </div>
           <div class="sb-meter"><span>Backend developer</span><strong id="sb-count">2 / 8 skills</strong></div>
-          <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice" class="sb-scene" aria-hidden="true">
-          <defs><linearGradient id="sb-sky" x2="0" y2="1"><stop stop-color="#e0e7ff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient></defs>
-          <rect width="480" height="280" fill="url(#sb-sky)"/><circle cx="350" cy="74" r="36" fill="#fff"/>
-          <path fill="white" d="M22 94q0-17 25-16 26-49 56-4 33-2 32 20zM331 130q13-13 33-9 23-28 38-1 20-5 28 10z"/>
-          <g class="sb-horizon" fill="#c7d2fe"><rect x="0" y="201" width="37" height="27" rx="2"/><rect x="44" y="169" width="37" height="59" rx="2"/><rect x="88" y="188" width="37" height="40" rx="2"/><rect x="132" y="196" width="37" height="32" rx="2"/><rect x="176" y="145" width="37" height="83" rx="2"/><rect x="220" y="173" width="37" height="55" rx="2"/><rect x="264" y="193" width="37" height="35" rx="2"/><rect x="308" y="161" width="37" height="67" rx="2"/><rect x="352" y="178" width="37" height="50" rx="2"/><rect x="396" y="186" width="37" height="42" rx="2"/><rect x="440" y="147" width="37" height="81" rx="2"/><rect x="484" y="194" width="37" height="34" rx="2"/><rect x="528" y="189" width="37" height="39" rx="2"/><rect x="572" y="201" width="37" height="27" rx="2"/><rect x="616" y="169" width="37" height="59" rx="2"/><rect x="660" y="188" width="37" height="40" rx="2"/><rect x="704" y="196" width="37" height="32" rx="2"/><rect x="748" y="145" width="37" height="83" rx="2"/><rect x="792" y="173" width="37" height="55" rx="2"/><rect x="836" y="193" width="37" height="35" rx="2"/><rect x="880" y="161" width="37" height="67" rx="2"/><rect x="924" y="178" width="37" height="50" rx="2"/><rect x="968" y="186" width="37" height="42" rx="2"/><rect x="1012" y="147" width="37" height="81" rx="2"/><rect x="1056" y="194" width="37" height="34" rx="2"/><rect x="1100" y="189" width="37" height="39" rx="2"/><rect x="1144" y="201" width="37" height="27" rx="2"/><rect x="1188" y="169" width="37" height="59" rx="2"/><rect x="1232" y="188" width="37" height="40" rx="2"/><rect x="1276" y="196" width="37" height="32" rx="2"/><rect x="1320" y="145" width="37" height="83" rx="2"/><rect x="1364" y="173" width="37" height="55" rx="2"/><rect x="1408" y="193" width="37" height="35" rx="2"/><rect x="1452" y="161" width="37" height="67" rx="2"/><rect x="1496" y="178" width="37" height="50" rx="2"/><rect x="1540" y="186" width="37" height="42" rx="2"/><rect x="1584" y="147" width="37" height="81" rx="2"/><rect x="1628" y="194" width="37" height="34" rx="2"/><rect x="1672" y="189" width="37" height="39" rx="2"/><rect x="1716" y="201" width="37" height="27" rx="2"/><rect x="1760" y="169" width="37" height="59" rx="2"/><rect x="1804" y="188" width="37" height="40" rx="2"/><rect x="1848" y="196" width="37" height="32" rx="2"/><rect x="1892" y="145" width="37" height="83" rx="2"/><rect x="1936" y="173" width="37" height="55" rx="2"/><rect x="1980" y="193" width="37" height="35" rx="2"/><rect x="2024" y="161" width="37" height="67" rx="2"/><rect x="2068" y="178" width="37" height="50" rx="2"/></g>
-          <rect y="223" width="480" height="57" fill="#a5f3df"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M19 253h54m44-16h50m117 18h42m45-14h86M76 265h61m234 4h23"/>
-          <g class="sb-piers"><path d="M50 181 Q177 173 240 60 Q303 173 430 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M223 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M204 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M184 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M161 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M136 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M110 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M81 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M257 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M276 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M296 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M319 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M344 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M370 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M399 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M240 53V244" stroke="#4338CA" stroke-width="12"/><path d="M227 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="240" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M430 181 Q557 173 620 60 Q683 173 810 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M603 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M584 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M564 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M541 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M516 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M490 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M461 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M637 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M656 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M676 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M699 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M724 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M750 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M779 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M620 53V244" stroke="#4338CA" stroke-width="12"/><path d="M607 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="620" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M810 181 Q937 173 1000 60 Q1063 173 1190 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M983 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M964 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M944 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M921 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M896 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M870 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M841 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1017 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1036 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1056 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1079 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1104 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1130 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1159 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1000 53V244" stroke="#4338CA" stroke-width="12"/><path d="M987 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1000" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M1190 181 Q1317 173 1380 60 Q1443 173 1570 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M1363 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1344 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1324 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1301 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1276 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1250 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1221 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1397 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1416 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1436 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1459 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1484 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1510 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1539 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1380 53V244" stroke="#4338CA" stroke-width="12"/><path d="M1367 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1380" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M1570 181 Q1697 173 1760 60 Q1823 173 1950 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M1743 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1724 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1704 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1681 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1656 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1630 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1601 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1777 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1796 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1816 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1839 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1864 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1890 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1919 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1760 53V244" stroke="#4338CA" stroke-width="12"/><path d="M1747 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1760" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/></g>
-          <path d="M0 195H480" stroke="#312e81" stroke-width="11"/>
-          <g fill="#047857" stroke="white" stroke-width="4"><circle cx="240" cy="195" r="10"/></g>
-        </svg>
           <nav aria-label="Jump to a milestone"><a href="#stage-0" aria-label="Go to Year 1" aria-current="step">1</a><a href="#stage-1" aria-label="Go to Year 2">2</a><a href="#stage-2" aria-label="Go to Year 3">3</a><a href="#stage-3" aria-label="Go to Year 4">4</a><a href="#stage-4" aria-label="Go to After college">5</a></nav>
         </div>
-        <ol class="sb-stops">
-      <li id="stage-0" tabindex="-1">
-        <span class="sb-chip">Year 1</span> <b>2 of 8 skills</b><h3>Start with a small problem</h3><p>Build a study planner. Save tasks in a file and commit your changes.</p>
-        <dl><dt>Added</dt><dd>Python and Git</dd><dt>Gap</dt><dd>SQL queries</dd></dl>
-      </li>
-      <li id="stage-1" tabindex="-1">
-        <span class="sb-chip">Year 2</span> <b>4 of 8 skills</b><h3>Put the data to work</h3><p>Move tasks into two linked tables. Write a query that finds overdue work.</p>
-        <dl><dt>Added</dt><dd>SQL and data modelling</dd><dt>Gap</dt><dd>REST APIs</dd></dl>
-      </li>
-      <li id="stage-2" tabindex="-1">
-        <span class="sb-chip">Year 3</span> <b>6 of 8 skills</b><h3>Build something others can use</h3><p>Publish the planner API. Ask a classmate to create a task using your guide.</p>
-        <dl><dt>Added</dt><dd>REST APIs and documentation</dd><dt>Gap</dt><dd>Unit testing</dd></dl>
-      </li>
-      <li id="stage-3" tabindex="-1">
-        <span class="sb-chip">Year 4</span> <b>7 of 8 skills</b><h3>Check the internship fit</h3><p>Test the deadline logic. Seven skills now match the brief. Can the API and database work together?</p>
-        <dl><dt>Added</dt><dd>Unit testing</dd><dt>Gap</dt><dd>Integration testing</dd></dl>
-      </li>
-      <li id="stage-4" tabindex="-1">
-        <span class="sb-chip">After college</span> <b>8 of 8 skills</b><h3>Prove it end to end</h3><p>Test a task from request to database and back. Add the result to your portfolio, then choose a new role to compare.</p>
-        <dl><dt>Added</dt><dd>Integration testing</dd><dt>Beyond</dt><dd>Next goal • Monitoring</dd></dl>
-      </li>
-        </ol>
+        <div class="sb-journey">
+          <span class="sb-kicker">The student journey</span>
+          <h2>From first year to first role.</h2>
+          <p>Follow one student’s study planner as it grows into a portfolio project. This example tracks eight skills for a backend internship.</p>
+          <ol class="sb-stops">
+            <li id="stage-0" tabindex="-1"><div>
+            <span class="sb-chip">Year 1</span> <b>2 of 8 skills</b><h3>Start with a small problem</h3><p>Build a study planner. Save tasks in a file and commit your changes.</p>
+            <dl><dt>Added</dt><dd>Python and Git</dd><dt>Gap</dt><dd>SQL queries</dd></dl>
+            </div></li>
+            <li id="stage-1" tabindex="-1"><div>
+            <span class="sb-chip">Year 2</span> <b>4 of 8 skills</b><h3>Put the data to work</h3><p>Move tasks into two linked tables. Write a query that finds overdue work.</p>
+            <dl><dt>Added</dt><dd>SQL and data modelling</dd><dt>Gap</dt><dd>REST APIs</dd></dl>
+            </div></li>
+            <li id="stage-2" tabindex="-1"><div>
+            <span class="sb-chip">Year 3</span> <b>6 of 8 skills</b><h3>Build something others can use</h3><p>Publish the planner API. Ask a classmate to create a task using your guide.</p>
+            <dl><dt>Added</dt><dd>REST APIs and documentation</dd><dt>Gap</dt><dd>Unit testing</dd></dl>
+            </div></li>
+            <li id="stage-3" tabindex="-1"><div>
+            <span class="sb-chip">Year 4</span> <b>7 of 8 skills</b><h3>Check the internship fit</h3><p>Test the deadline logic. Seven skills now match the brief. Can the API and database work together?</p>
+            <dl><dt>Added</dt><dd>Unit testing</dd><dt>Gap</dt><dd>Integration testing</dd></dl>
+            </div></li>
+            <li id="stage-4" tabindex="-1"><div>
+            <span class="sb-chip">After college</span> <b>8 of 8 skills</b><h3>Prove it end to end</h3><p>Test a task from request to database and back. Add the result to your portfolio, then choose a new role to compare.</p>
+            <dl><dt>Added</dt><dd>Integration testing</dd><dt>Beyond</dt><dd>Next goal • Monitoring</dd></dl>
+            </div></li>
+          </ol>
+        </div>
       </div>
     </section>
     <section id="portals" class="sb-section">
@@ -159,7 +258,7 @@
       <button type="button" class="sb-button" data-register="">Create account <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     </section>
   </main>
-  <footer class="sb-wrap"><a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#4F46E5" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#6EE7B7"/></svg>SkillBridge</a><a href="#landing">Back to top ↑</a><button type="button" data-login>Login</button></footer>
+  <footer class="sb-wrap"><a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#156643" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#7ff3ac"/></svg><span>Skill<span class="sb-green">Bridge</span></span></a><a href="#landing">Back to top ↑</a><button type="button" data-login>Login</button></footer>
 </div>
 <dialog id="login" aria-labelledby="sb-title" aria-describedby="sb-summary">
   <button type="button" id="sb-close" aria-label="Close portal">×</button>
