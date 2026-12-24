@@ -1,3 +1,7 @@
+if __package__:
+    from . import demo_store
+else:
+    import demo_store
 from datetime import datetime, timedelta, timezone
 import hashlib, secrets, re, os, json, urllib.parse, urllib.request, asyncio
 from fastapi.responses import StreamingResponse
@@ -91,6 +95,35 @@ if PGVECTOR_ENABLED:
         content:Mapped[str]=mapped_column(Text)
         embedding:Mapped[list]=mapped_column(Vector(1536))
         updated_at:Mapped[str]=mapped_column(String(50),default=lambda:datetime.now(timezone.utc).isoformat())
+
+class BriefOwner(Base):
+    __tablename__ = "brief_owners"
+    collaboration_id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(index=True)
+
+
+class Review(Base):
+    __tablename__ = "portal_reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sender_id: Mapped[int] = mapped_column(index=True)
+    recipient_id: Mapped[int] = mapped_column(index=True)
+    opportunity_id: Mapped[int] = mapped_column(default=0)
+    brief_id: Mapped[int] = mapped_column(default=0)
+    subject: Mapped[str] = mapped_column(String(180))
+    initial_score: Mapped[Optional[float]] = mapped_column(nullable=True)
+    status: Mapped[str] = mapped_column(default="Pending")
+    thread_key: Mapped[str] = mapped_column(String(120), unique=True)
+
+
+class ReviewMessage(Base):
+    __tablename__ = "review_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    review_id: Mapped[int] = mapped_column(index=True)
+    author_id: Mapped[int] = mapped_column()
+    body: Mapped[str] = mapped_column(Text)
+    date: Mapped[str] = mapped_column(default=lambda: datetime.now(timezone.utc).isoformat())
+
+
 Base.metadata.create_all(engine)
 
 app=FastAPI(title="SkillBridge API",version="2.0.0")
@@ -102,8 +135,9 @@ ALLOWED_ORIGIN_REGEX=r"^https://([a-z0-9-]+\.)*(onrender\.com|vercel\.app)$"
 app.add_middleware(CORSMiddleware,allow_origins=ALLOWED_ORIGINS,allow_origin_regex=ALLOWED_ORIGIN_REGEX,allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
 ROLES={"Student","Academician","Industry","Institution"}
 
-def db():
-    s=SessionLocal()
+def db(authorization: Optional[str] = Header(None)):
+    token = demo_store.bearer(authorization)
+    s = demo_store.open_session(token) if token.startswith(demo_store.PREFIX) else SessionLocal()
     try: yield s
     finally: s.close()
 
@@ -117,7 +151,7 @@ def vp(password,stored):
     except Exception: return False
 def payload(u): return {"id":u.id,"name":u.name,"email":u.email,"role":u.role,"organization":u.organization}
 def current(authorization:Optional[str]=Header(None),skillbridge_session:Optional[str]=Cookie(None),s:Session=Depends(db)):
-    t=(skillbridge_session or "").strip()
+    t = demo_store.bearer(authorization) if s.info.get("demo") else (skillbridge_session or "").strip()
     if not t and authorization and authorization.lower().startswith("bearer "):
         t=authorization.split(" ",1)[1].strip()
     if not t: raise HTTPException(401,"Authentication required")
@@ -215,12 +249,16 @@ def change_password(x:PasswordChange,u:User=Depends(current),s:Session=Depends(d
 
 @app.post("/api/auth/logout")
 def logout(response:Response,authorization:Optional[str]=Header(None),skillbridge_session:Optional[str]=Cookie(None),s:Session=Depends(db)):
-    t=(skillbridge_session or "").strip()
+    t = demo_store.bearer(authorization) if s.info.get("demo") else (skillbridge_session or "").strip()
     if not t and authorization and authorization.lower().startswith("bearer "): t=authorization.split(" ",1)[1].strip()
     if t:
         st=s.scalar(select(SessionToken).where(SessionToken.token==t))
         if st: s.delete(st); s.commit()
-    response.delete_cookie("skillbridge_session",path="/")
+    if s.info.get("demo"):
+        s.close()
+        demo_store.release(t)
+    else:
+        response.delete_cookie("skillbridge_session",path="/")
     return {"ok":True}
 
 MARKET_TTL=300
@@ -247,6 +285,7 @@ def _fetch_adzuna(q,location,limit):
     return [{"external_id":"adzuna-"+str(x.get("id")),"source":"Adzuna","title":x.get("title",""),"company":(x.get("company") or {}).get("display_name","Unknown"),"location":(x.get("location") or {}).get("display_name",location),"description":x.get("description",""),"url":x.get("redirect_url",""),"created_external":x.get("created","")} for x in raw.get("results",[])]
 
 def ingest_market_jobs(q="software engineer",location="India",limit=40,s=None):
+    if s is not None and s.info.get("demo"): return 0
     own_session=s is None
     s=s or SessionLocal()
     fetched=datetime.now(timezone.utc).isoformat()
@@ -449,7 +488,10 @@ def collaborations(role_name:Optional[str]=None,s:Session=Depends(db)):
     return [{"id":x.id,"title":x.title,"kind":x.kind,"provider":x.provider,"description":x.description,"target_role":x.target_role,"status":x.status} for x in s.scalars(select(Collaboration)).all() if not role_name or x.target_role in (role_name,"All")]
 @app.post("/api/collaborations",status_code=201)
 def add_collab(x:CollaborationIn,u:User=Depends(role("Academician","Industry")),s:Session=Depends(db)):
-    c=Collaboration(title=x.title,kind=x.kind,provider=x.provider or u.organization or u.name,description=x.description,target_role=x.target_role);s.add(c);s.commit();s.refresh(c);return {"id":c.id,"title":c.title,"kind":c.kind,"provider":c.provider,"description":c.description,"target_role":c.target_role,"status":c.status}
+    c=Collaboration(title=x.title,kind=x.kind,provider=x.provider or u.organization or u.name,description=x.description,target_role=x.target_role);s.add(c)
+    s.flush()
+    s.add(BriefOwner(collaboration_id=c.id, user_id=u.id))
+    s.commit();s.refresh(c);return {"id":c.id,"title":c.title,"kind":c.kind,"provider":c.provider,"description":c.description,"target_role":c.target_role,"status":c.status}
 
 
 @app.get("/api/skill-gaps")
@@ -514,7 +556,7 @@ def _create_embedding(text_value):
         return None
 
 def _index_opportunity(o,s):
-    if not PGVECTOR_ENABLED: return False
+    if s.info.get("demo") or not PGVECTOR_ENABLED: return False
     emb=_create_embedding(_embedding_text(o.title,o.description,parts(o.skills),o.location))
     if not emb: return False
     doc=s.scalar(select(SemanticDocument).where(
@@ -533,7 +575,7 @@ def _index_opportunity(o,s):
 @app.get("/api/semantic-search")
 def semantic_search(q:str,limit:int=10,s:Session=Depends(db)):
     limit=max(1,min(limit,30))
-    if not (PGVECTOR_ENABLED and OPENAI_API_KEY):
+    if s.info.get("demo") or not (PGVECTOR_ENABLED and OPENAI_API_KEY):
         rows=list(s.scalars(select(Opportunity).where(Opportunity.status!="Closed").order_by(Opportunity.id.desc()).limit(limit)).all())
         terms={norm(x) for x in re.findall(r"[A-Za-z0-9+#.]+",q)}
         ranked=[]
@@ -573,7 +615,10 @@ def notification_read_all(u:User=Depends(current),s:Session=Depends(db)):
     return {"ok":True}
 
 @app.get("/api/notifications/stream")
-async def notification_stream(u:User=Depends(current)):
+async def notification_stream(u:User=Depends(current), session:Session=Depends(db)):
+    # The bearer-only demo uses the notification list, never the production stream.
+    if session.info.get("demo"):
+        raise HTTPException(403, "Use the demo notification list")
     async def events():
         last_id=0
         for _ in range(20):
@@ -635,3 +680,268 @@ try:
         seed(_startup_session)
 except Exception as _seed_error:
     print(f"Startup seed skipped: {_seed_error}")
+
+
+class DemoEntry(BaseModel):
+    role: str
+
+
+def populate_demo(s, role_name, token, expires):
+    """Seed four portal personas in this visitor's disposable database only."""
+    def person(name, role_name, org="Riverdale Institute"):
+        user = User(name=name, role=role_name, organization=org,
+                    email=name.lower().replace(" ", ".")+"@example.com", password_hash="!")
+        s.add(user)
+        s.flush()
+        return user
+
+    student = person("Meera Rao", "Student")
+    faculty = person("Anika Dev", "Academician")
+    employer = person("Arjun Sen", "Industry", "Grove Systems")
+    institute = person("Ishaan Shah", "Institution")
+    other = person("Sam Kumar", "Student")
+    third = person("Leela Das", "Student")
+    required = ["Python", "SQL", "Git", "REST", "FastAPI", "PostgreSQL", "Docker", "Integration testing"]
+    for owner, skills, tech, soft in [(student,required[:-1],94,95),(other,required[:4],72,80),(third,required,92,90)]:
+        s.add(SkillProfile(owner_id=owner.id, technical_score=tech, soft_score=soft,
+                           skills=", ".join(skills), strengths="API design, Debugging",
+                           gaps=", ".join(required[len(skills):])))
+    jobs = [
+        ("Backend developer", "Internship", required, "Build a study planner API. Add a task endpoint, persist tasks in PostgreSQL and demonstrate a failing integration test followed by its fix."),
+        ("Data analyst", "Project", ["SQL","Python","Pandas","Excel"], "Clean a set of internship records and explain your findings in a weekly dashboard."),
+        ("Cloud engineer", "Job", ["Docker","AWS","Git","Linux"], "Package a service, monitor its health and document a rollback."),
+        ("Frontend developer", "Internship", ["React","TypeScript","CSS","Git"], "Build an accessible search form and test it on phones and laptops."),
+        ("ML engineer", "Project", ["Python","NumPy","PyTorch"], "Compare two models and report test accuracy and training cost."),
+        ("QA automation", "Apprenticeship", ["Python","Playwright","Testing"], "Write browser tests for the onboarding flow and track regressions.")
+    ]
+    for title, kind, skills, description in jobs:
+        s.add(Opportunity(title=title, type=kind, owner_id=employer.id, provider=employer.organization,
+                          location="Remote · India", skills=", ".join(skills), description=description))
+    s.flush()
+    for who, job, status in [(student,2,"Under Review"),(other,1,"Submitted"),(third,1,"Shortlisted")]:
+        s.add(Application(student_id=who.id, opportunity_id=job, status=status))
+    for title, skills in [("API review clinic","Integration testing, REST"),("Data exploration","Python, Pandas"),
+                          ("Cloud deployments","Docker, AWS, Linux"),("Testing interfaces","Playwright, Testing")]:
+        s.add(LearningItem(title=title, kind="Workshop", provider="SkillBridge Academy", skills=skills))
+    s.add(Enrollment(user_id=student.id, item_id=2, progress=60))
+    s.add(PortfolioItem(user_id=student.id, title="Study planner API", kind="Project", verified=True,
+                        skills="Python, FastAPI, SQL", description="Created a task planner with due dates, filters and persistent storage."))
+    for title, kind, target in [("API review clinic","Class brief","Student"),("Build a test suite","Workshop","All"),
+                                ("Course project evaluation","Research","Academician")]:
+        brief = Collaboration(title=title, kind=kind, provider=faculty.organization,
+                              target_role=target, description="Review an API change and explain which test protects the behavior.")
+        s.add(brief)
+        s.flush()
+        s.add(BriefOwner(user_id=faculty.id, collaboration_id=brief.id))
+    for who, recipient, job, text, reply in [
+        (student,faculty,0,"Could you review my task creation test?","Check the saved task with a second request."),
+        (other,faculty,0,"Can you check how I handle missing fields?",None),
+        (employer,third,1,"Please walk me through your latest integration test.",None)
+    ]:
+        key = f"{who.id}:{recipient.id}:{job}:{0 if job else 1}"
+        review = Review(sender_id=who.id, recipient_id=recipient.id, opportunity_id=job,
+                        brief_id=0 if job else 1, initial_score=80 if reply else None,
+                        subject="Backend developer" if job else "API review clinic",
+                        status="In review" if reply else "Pending", thread_key=key)
+        s.add(review)
+        s.flush()
+        s.add(ReviewMessage(review_id=review.id, author_id=who.id, body=text))
+        if reply:
+            s.add(ReviewMessage(review_id=review.id, author_id=recipient.id, body=reply))
+    user = {u.role:u for u in [student,faculty,employer,institute]}[role_name]
+    s.add(Notification(user_id=user.id, type="system", title="Welcome to the demo",
+                       message="This workspace uses sample data. Changes expire with the session."))
+    s.add(SessionToken(user_id=user.id, token=token, expires_at=expires))
+    s.commit()
+    return payload(user)
+
+
+@app.post("/api/auth/demo")
+def demo_login(data: DemoEntry):
+    if data.role not in ROLES:
+        raise HTTPException(400, "Invalid demo role")
+    return demo_store.create(Base.metadata, populate_demo, data.role)
+
+
+def my_briefs(s, user):
+    return list(s.scalars(select(Collaboration).join(
+        BriefOwner, BriefOwner.collaboration_id == Collaboration.id
+    ).where(BriefOwner.user_id == user.id, Collaboration.status == "Open")))
+
+
+def clinics_query():
+    return (select(Collaboration, User)
+            .join(BriefOwner, BriefOwner.collaboration_id == Collaboration.id)
+            .join(User, User.id == BriefOwner.user_id)
+            .where(User.role == "Academician", Collaboration.kind == "Class brief",
+                   Collaboration.status == "Open", Collaboration.target_role.in_(["All","Student"])))
+
+
+@app.get("/api/review-clinics")
+def review_clinics(u: User = Depends(role("Student")), s: Session = Depends(db)):
+    return [dict(id=b.id, title=b.title, mentor=m.name, description=b.description)
+            for b,m in s.execute(clinics_query())]
+
+
+class MessageIn(BaseModel):
+    body: str = Field(min_length=1, max_length=1500)
+
+
+class ReviewIn(MessageIn):
+    student_id: Optional[int] = None
+    opportunity_id: Optional[int] = None
+    brief_id: Optional[int] = None
+
+
+def accessible_thread(s, u, rid):
+    row = s.get(Review, rid)
+    if not row or u.id not in (row.sender_id, row.recipient_id):
+        raise HTTPException(404, "Review not found")
+    return row
+
+
+def send_reply(s, u, thread, body):
+    if not body.strip():
+        raise HTTPException(422, "Write a message before sending.")
+    if thread.status == "Completed":
+        raise HTTPException(409, "Review already completed.")
+    if thread.recipient_id == u.id:
+        thread.status = "In review"
+    other = thread.sender_id if thread.recipient_id == u.id else thread.recipient_id
+    s.add(ReviewMessage(review_id=thread.id, author_id=u.id, body=body.strip()))
+    s.add(Notification(user_id=other, type="review", title="Review message", message=f"{u.name} · {thread.subject}"))
+    s.commit()
+    return {"id":thread.id}
+
+
+@app.post("/api/reviews")
+def request_review(data: ReviewIn, u: User = Depends(role("Student","Industry")), s: Session = Depends(db)):
+    baseline = None
+    if u.role == "Industry":
+        job = s.get(Opportunity, data.opportunity_id) if data.opportunity_id else None
+        recipient = s.get(User, data.student_id) if data.student_id else None
+        if not job or job.owner_id != u.id or job.status == "Closed" or not recipient or recipient.role != "Student":
+            raise HTTPException(404, "Opportunity or candidate unavailable.")
+        eligible = s.scalar(select(SkillProfile.id).where(SkillProfile.owner_id == recipient.id))
+        if not eligible and not s.scalar(select(Application.id).where(
+                Application.student_id == recipient.id, Application.opportunity_id == job.id)):
+            raise HTTPException(404, "Candidate not found")
+        subject, job_id, brief_id = job.title, job.id, 0
+    else:
+        pair = s.execute(clinics_query().where(Collaboration.id == data.brief_id)).first()
+        if not pair:
+            raise HTTPException(404, "Select an open class brief.")
+        brief, recipient = pair
+        subject, job_id, brief_id = brief.title, 0, brief.id
+        baseline = s.scalar(select(SkillProfile.technical_score).where(SkillProfile.owner_id == u.id))
+    key = f"{u.id}:{recipient.id}:{job_id}:{brief_id}"
+    existing = s.scalar(select(Review).where(Review.thread_key == key))
+    if existing:
+        return {"id":existing.id, "existing":True}
+    review = Review(sender_id=u.id, recipient_id=recipient.id, subject=subject[:180],
+                    opportunity_id=job_id, brief_id=brief_id, thread_key=key, initial_score=baseline)
+    s.add(review)
+    s.flush()
+    return send_reply(s,u,review,data.body)
+
+
+@app.get("/api/reviews")
+def reviews(u: User = Depends(current), s: Session = Depends(db)):
+    result = []
+    for row in s.scalars(select(Review).where(
+            (Review.sender_id == u.id) | (Review.recipient_id == u.id)).order_by(Review.id.desc())):
+        other = s.get(User, row.recipient_id if row.sender_id == u.id else row.sender_id)
+        latest = s.scalar(select(ReviewMessage).where(ReviewMessage.review_id == row.id)
+                          .order_by(ReviewMessage.id.desc()).limit(1))
+        result.append(dict(id=row.id, subject=row.subject, status=row.status, partner=other.name,
+                           partner_id=other.id, opportunity_id=row.opportunity_id, brief_id=row.brief_id,
+                           last=latest.body[:110] if latest else "", date=latest.date if latest else ""))
+    return sorted(result, key=lambda x:x["date"], reverse=True)
+
+
+@app.get("/api/reviews/{rid}/messages")
+def messages(rid:int, u:User=Depends(current), s:Session=Depends(db)):
+    row = accessible_thread(s,u,rid)
+    items = s.scalars(select(ReviewMessage).where(ReviewMessage.review_id == rid)
+                      .order_by(ReviewMessage.id.desc()).limit(100)).all()
+    return {"status":row.status, "messages":[dict(id=m.id, mine=m.author_id == u.id, body=m.body, date=m.date)
+                                             for m in reversed(items)]}
+
+
+@app.post("/api/reviews/{rid}/messages")
+def reply(rid:int, data:MessageIn, u:User=Depends(current), s:Session=Depends(db)):
+    return send_reply(s,u,accessible_thread(s,u,rid),data.body)
+
+
+@app.patch("/api/reviews/{rid}/complete")
+def finish_review(rid:int, u:User=Depends(role("Academician","Industry")), s:Session=Depends(db)):
+    row = accessible_thread(s,u,rid)
+    if row.status == "Pending":
+        raise HTTPException(409,"Wait for a reply before completing a review.")
+    row.status = "Completed"
+    s.commit()
+    return {"id":row.id, "status":row.status}
+
+
+@app.get("/api/portal/metrics")
+def portal_metrics(u:User=Depends(role("Academician","Industry","Institution")), s:Session=Depends(db)):
+    if u.role == "Academician":
+        inbox = reviews(u,s)
+        # Use the earliest measured baseline per mentored student.
+        baselines = {}
+        for review in s.scalars(select(Review).where(
+                Review.recipient_id == u.id, Review.status != "Pending").order_by(Review.id)):
+            if baselines.get(review.sender_id) is None:
+                baselines[review.sender_id] = review.initial_score
+        changes = [p.technical_score - baselines[p.owner_id] for p in s.scalars(select(SkillProfile).where(
+            SkillProfile.owner_id.in_(baselines.keys()))) if baselines[p.owner_id] is not None]
+        return dict(briefs=sum(b.kind=="Class brief" for b in my_briefs(s,u)), mentored=len(baselines),
+                    gain=round(sum(changes)/len(changes),1) if changes else None,
+                    pending=sum(t["status"]=="Pending" for t in inbox), reviews=inbox)
+    if u.role == "Industry":
+        jobs = s.scalars(select(Opportunity).where(Opportunity.owner_id==u.id, Opportunity.status!="Closed")).all()
+        profiles = s.scalars(select(SkillProfile)).all() if jobs else []
+        pipeline = []
+        matched = set()
+        for job in jobs:
+            high = {p.owner_id for p in profiles if score(prof(p),parts(job.skills))["match"]>=90}
+            matched.update(high)
+            statuses = s.scalars(select(Application.status).where(Application.opportunity_id==job.id)).all()
+            requests = s.scalar(select(func.count(Review.id)).where(Review.opportunity_id==job.id))
+            pipeline.append(dict(id=job.id,title=job.title,high=len(high),applicants=len(statuses),
+                                 requests=requests,shortlisted=statuses.count("Shortlisted")))
+        return dict(jobs=len(jobs), high=len(matched), requests=sum(x["requests"] for x in pipeline),
+                    shortlisted=sum(x["shortlisted"] for x in pipeline), pipeline=pipeline)
+
+    # Organization is self-reported. Only return aggregates, never a roster.
+    org = u.organization.strip().lower()
+    cohort = select(User.id).where(User.role=="Student")
+    faculty = select(User.id).where(User.role=="Academician")
+    if org:
+        cohort = cohort.where(func.lower(func.trim(User.organization)) == org)
+        faculty = faculty.where(func.lower(func.trim(User.organization)) == org)
+    size = s.scalar(select(func.count()).select_from(cohort.subquery()))
+    profiles = s.scalars(select(SkillProfile).where(SkillProfile.owner_id.in_(cohort))).all()
+    jobs = s.scalars(select(Opportunity).where(Opportunity.owner_id != 0, Opportunity.status!="Closed")).all()
+    demand, supply = {}, {}
+    for job in jobs:
+        for skill in set(map(norm, parts(job.skills))):
+            demand[skill] = demand.get(skill,0)+1
+    for profile in profiles:
+        for skill in set(map(norm, parts(profile.skills))):
+            supply[skill] = supply.get(skill,0)+1
+    gaps = [dict(skill=k, demand=n, have=supply.get(k,0), missing=len(profiles)-supply.get(k,0))
+            for k,n in demand.items()]
+    gaps.sort(key=lambda x:(-x["missing"]*x["demand"],x["skill"]))
+    high = sum(any(score(prof(p),parts(job.skills))["match"]>=90 for job in jobs) for p in profiles)
+    applications = s.execute(select(Application.status,Opportunity.owner_id).join(
+        Opportunity, Application.opportunity_id == Opportunity.id).where(
+            Application.student_id.in_(cohort), Opportunity.owner_id != 0)).all()
+    workshops = s.scalar(select(func.count(Collaboration.id)).join(
+        BriefOwner, BriefOwner.collaboration_id==Collaboration.id).where(
+            BriefOwner.user_id.in_(faculty), Collaboration.kind=="Workshop", Collaboration.status=="Open"))
+    return dict(cohort=u.organization.strip() or "All institutions", students=size, profiles=len(profiles),
+                readiness=round(100*high/len(profiles)) if profiles and jobs else None,
+                top_gap=gaps[0]["skill"] if gaps and gaps[0]["missing"] else None, gaps=gaps,
+                partners=len(set(owner for _,owner in applications)), workshops=workshops,
+                applications=len(applications), selected=sum(status=="Selected" for status,_ in applications))

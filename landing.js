@@ -27,6 +27,13 @@
     btn.addEventListener('click', () => openLogin()));
   document.querySelectorAll('[data-register]').forEach(btn =>
     btn.addEventListener('click', () => openLogin('register',btn.dataset.register || roles[selected])));
+  document.querySelectorAll('[data-pick]').forEach(btn =>
+    btn.addEventListener('click', () => selectRole(btn.dataset.pick)));
+  document.querySelectorAll('[data-demo]').forEach(btn =>
+    btn.addEventListener('click', () => startDemo(btn.dataset.demo)));
+  document.getElementById('authForm').addEventListener('input', e => {
+    if (e.target.id) clearError(e.target.id);
+  });
   const portal = document.getElementById('login');
   document.getElementById('sb-close').addEventListener('click', () => portal.close());
   document.getElementById('loginTab').addEventListener('click', () => setAuthMode('login'));
