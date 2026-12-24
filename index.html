@@ -1,9 +1,185 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>SkillBridge — Academia × Industry</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><div id="toast" class="toast"></div>
-<section id="landing" class="landing"><nav class="topbar"><div class="brand"><span class="brand-mark">SB</span><span>SkillBridge</span></div><div class="navlinks"><a href="#features">Features</a><a href="#how">How it works</a><button class="ghost" onclick="openLogin()">Login</button><button class="primary" onclick="openLogin()">Get Started</button></div></nav>
-<main class="hero"><div class="hero-copy"><span class="eyebrow">ACADEMIA × INDUSTRY COLLABORATION</span><h1>Bridge the gap between <span>skills</span> and opportunity.</h1><p>Connect students, academicians, industries and institutions through intelligent skill discovery, opportunity matching and collaboration.</p><div class="hero-actions"><button class="primary big" onclick="openLogin()">Explore SkillBridge →</button><button class="text-btn" onclick="scrollToId('how')">See how it works</button></div><div class="trust"><span>✓ Skill profiling</span><span>✓ Smart matching</span><span>✓ Career opportunities</span></div></div><div class="hero-visual"><div class="orb orb1"></div><div class="orb orb2"></div><div class="preview-card"><div class="preview-head"><span>Student Match</span><b>92%</b></div><div class="match-line"><span>Python</span><i style="width:92%"></i></div><div class="match-line"><span>Machine Learning</span><i style="width:78%"></i></div><div class="match-line"><span>Communication</span><i style="width:88%"></i></div><div class="mini-op"><span class="dot"></span><div><b>AI/ML Live Project</b><small>Industry Partner · Remote</small></div><strong>92%</strong></div></div></div></main>
-<section id="features" class="feature-strip"><div><b>01</b><h3>Assess</h3><p>Build a technical + soft-skill profile.</p></div><div><b>02</b><h3>Match</h3><p>Discover aligned opportunities.</p></div><div><b>03</b><h3>Collaborate</h3><p>Connect academia and industry.</p></div><div><b>04</b><h3>Grow</h3><p>Close skill gaps through learning.</p></div></section><section id="how" class="how"><span class="eyebrow">ONE PLATFORM</span><h2>From skill discovery to real-world impact.</h2></section></section>
-<section id="login" class="login-screen hidden"><button class="back" onclick="showLanding()">← Back</button><div class="login-card"><div class="brand"><span class="brand-mark">SB</span><span>SkillBridge</span></div><h2>Enter your portal</h2><p>Use a role-based account to access your workspace.</p><div class="auth-tabs"><button class="btn-sm active" id="loginTab" onclick="setAuthMode('login')">Login</button><button class="btn-sm" id="registerTab" onclick="setAuthMode('register')">Create account</button></div><form id="authForm" class="form" novalidate><div class="field" id="authNameWrap"><label>Full name</label><input id="authName" placeholder="Your name"></div><div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="At least 6 characters"></div><div class="field" id="authRoleField"><label>Portal</label><select id="authRole"><option>Student</option><option>Academician</option><option>Industry</option><option>Institution</option></select></div><div class="field" id="authOrgField"><label>Organization / Institution</label><input id="authOrg" placeholder="Optional"></div><button class="primary" id="authSubmit" type="submit">Login to SkillBridge →</button><p class="muted">Your account is securely handled by the SkillBridge API.</p></form></div></div></section>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SkillBridge | From college skills to career opportunities</title>
+  <meta name="description" content="Explore how a student goes from a first project to a backend internship. Compare skill gaps and connect with faculty, employers and institutions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<div id="toast" class="toast" role="status"></div>
+<div id="landing">
+  <a class="sb-skip" href="#sb-main">Skip to content</a>
+  <header>
+    <nav class="sb-wrap sb-nav" aria-label="Main">
+      <a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#4F46E5" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#6EE7B7"/></svg>SkillBridge</a>
+      <div class="sb-links"><a href="#how">Student journey</a><a href="#portals">Portals</a><a href="#features">How it works</a></div>
+      <div class="sb-account"><button type="button" data-login>Login</button><button type="button" class="sb-button" data-register="">Get started <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+    </nav>
+  </header>
+  <main id="sb-main">
+    <div class="sb-lead">
+    <div class="sb-wrap sb-hero">
+      <div class="sb-copy">
+        <div class="sb-label"><span aria-hidden="true"></span> Campus to career</div>
+        <h1>Bridge the gap between <em>skills</em> and opportunity.</h1>
+        <p>See what a role requires, find the skills you’re missing and build a project that proves what you can do.</p>
+        <div class="sb-actions">
+          <button type="button" class="sb-button" data-register="">Explore SkillBridge <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <a class="sb-button sb-outline" href="#how">See the journey <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <section class="sb-preview" aria-label="Example workspaces">
+        <div role="tablist" aria-label="Preview a portal">
+        <button type="button" role="tab" id="tab-0" aria-selected="true" aria-controls="example-0" tabindex="0">Student</button>
+        <button type="button" role="tab" id="tab-1" aria-selected="false" aria-controls="example-1" tabindex="-1">Academician</button>
+        <button type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="example-2" tabindex="-1">Industry</button>
+        <button type="button" role="tab" id="tab-3" aria-selected="false" aria-controls="example-3" tabindex="-1">Institution</button>
+        </div>
+      <section class="sb-panel" id="example-0" role="tabpanel" tabindex="0" aria-labelledby="tab-0">
+        <div class="sb-snapshot"><div class="sb-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="92 100"/></svg><strong>92%</strong></div>
+          <div><span class="sb-kicker">Student Match</span><h2>Backend developer</h2><span>Internship <span aria-hidden="true">·</span> Example</span></div>
+        </div>
+        <div class="sb-proof"><div><span>Matched skills</span><b>Python, SQL, Git and 4 more</b></div>
+        <div><span>Skill to build</span><b>Integration testing</b></div></div>
+        <details class="sb-score-note">
+          <summary>How does 7 of 8 become 92%?</summary>
+          <p>In this example, 7 of 8 skills gives 88% coverage after rounding. The sample score combines skill coverage (48.4 points), skill similarity (20), technical skills (14.1) and soft skills (9.5). It measures fit for one internship. It cannot predict a hiring decision.</p>
+        </details>
+      </section>
+      <section class="sb-panel" id="example-1" role="tabpanel" tabindex="0" aria-labelledby="tab-1" hidden>
+        <div class="sb-snapshot"><div class="sb-seal"><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1V5zm9 1v14"/></svg></div>
+          <div><span class="sb-kicker">Project brief</span><h2>API review clinic</h2><span>Mentorship <span aria-hidden="true">·</span> Example</span></div>
+        </div>
+        <div class="sb-proof"><div><span>Evidence</span><b>A student-built course API</b></div>
+        <div><span>Next step</span><b>Review a failing test together</b></div></div>
+      </section>
+      <section class="sb-panel" id="example-2" role="tabpanel" tabindex="0" aria-labelledby="tab-2" hidden>
+        <div class="sb-snapshot"><div class="sb-seal"><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 11q9 5 18 0m-9 1v3"/></svg></div>
+          <div><span class="sb-kicker">Candidate review</span><h2>Backend internship</h2><span>Hiring <span aria-hidden="true">·</span> Example</span></div>
+        </div>
+        <div class="sb-proof"><div><span>Evidence</span><b>A working API and SQL queries</b></div>
+        <div><span>Next step</span><b>Ask for a test walkthrough</b></div></div>
+      </section>
+      <section class="sb-panel" id="example-3" role="tabpanel" tabindex="0" aria-labelledby="tab-3" hidden>
+        <div class="sb-snapshot"><div class="sb-seal"><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg></div>
+          <div><span class="sb-kicker">Training priority</span><h2>Skill gap report</h2><span>Cohort <span aria-hidden="true">·</span> Example</span></div>
+        </div>
+        <div class="sb-proof"><div><span>Evidence</span><b>Students can build REST APIs</b></div>
+        <div><span>Next step</span><b>Offer an integration testing lab</b></div></div>
+      </section>
+        <div class="sb-example"><span>Illustrative data</span><a href="#portals">Compare portals <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
+      </section>
+    </div>
+    </div>
+    <section id="how" class="sb-wrap sb-section">
+      <span class="sb-kicker">The student journey</span>
+      <h2>From first year to first role.</h2>
+      <p>Follow one student’s study planner as it grows into a portfolio project. This example tracks eight skills for a backend internship.</p>
+      <div class="sb-story">
+        <div class="sb-camera">
+          <div class="sb-meter"><span>Backend developer</span><strong id="sb-count">2 / 8 skills</strong></div>
+          <svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice" class="sb-scene" aria-hidden="true">
+          <defs><linearGradient id="sb-sky" x2="0" y2="1"><stop stop-color="#e0e7ff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient></defs>
+          <rect width="480" height="280" fill="url(#sb-sky)"/><circle cx="350" cy="74" r="36" fill="#fff"/>
+          <path fill="white" d="M22 94q0-17 25-16 26-49 56-4 33-2 32 20zM331 130q13-13 33-9 23-28 38-1 20-5 28 10z"/>
+          <g class="sb-horizon" fill="#c7d2fe"><rect x="0" y="201" width="37" height="27" rx="2"/><rect x="44" y="169" width="37" height="59" rx="2"/><rect x="88" y="188" width="37" height="40" rx="2"/><rect x="132" y="196" width="37" height="32" rx="2"/><rect x="176" y="145" width="37" height="83" rx="2"/><rect x="220" y="173" width="37" height="55" rx="2"/><rect x="264" y="193" width="37" height="35" rx="2"/><rect x="308" y="161" width="37" height="67" rx="2"/><rect x="352" y="178" width="37" height="50" rx="2"/><rect x="396" y="186" width="37" height="42" rx="2"/><rect x="440" y="147" width="37" height="81" rx="2"/><rect x="484" y="194" width="37" height="34" rx="2"/><rect x="528" y="189" width="37" height="39" rx="2"/><rect x="572" y="201" width="37" height="27" rx="2"/><rect x="616" y="169" width="37" height="59" rx="2"/><rect x="660" y="188" width="37" height="40" rx="2"/><rect x="704" y="196" width="37" height="32" rx="2"/><rect x="748" y="145" width="37" height="83" rx="2"/><rect x="792" y="173" width="37" height="55" rx="2"/><rect x="836" y="193" width="37" height="35" rx="2"/><rect x="880" y="161" width="37" height="67" rx="2"/><rect x="924" y="178" width="37" height="50" rx="2"/><rect x="968" y="186" width="37" height="42" rx="2"/><rect x="1012" y="147" width="37" height="81" rx="2"/><rect x="1056" y="194" width="37" height="34" rx="2"/><rect x="1100" y="189" width="37" height="39" rx="2"/><rect x="1144" y="201" width="37" height="27" rx="2"/><rect x="1188" y="169" width="37" height="59" rx="2"/><rect x="1232" y="188" width="37" height="40" rx="2"/><rect x="1276" y="196" width="37" height="32" rx="2"/><rect x="1320" y="145" width="37" height="83" rx="2"/><rect x="1364" y="173" width="37" height="55" rx="2"/><rect x="1408" y="193" width="37" height="35" rx="2"/><rect x="1452" y="161" width="37" height="67" rx="2"/><rect x="1496" y="178" width="37" height="50" rx="2"/><rect x="1540" y="186" width="37" height="42" rx="2"/><rect x="1584" y="147" width="37" height="81" rx="2"/><rect x="1628" y="194" width="37" height="34" rx="2"/><rect x="1672" y="189" width="37" height="39" rx="2"/><rect x="1716" y="201" width="37" height="27" rx="2"/><rect x="1760" y="169" width="37" height="59" rx="2"/><rect x="1804" y="188" width="37" height="40" rx="2"/><rect x="1848" y="196" width="37" height="32" rx="2"/><rect x="1892" y="145" width="37" height="83" rx="2"/><rect x="1936" y="173" width="37" height="55" rx="2"/><rect x="1980" y="193" width="37" height="35" rx="2"/><rect x="2024" y="161" width="37" height="67" rx="2"/><rect x="2068" y="178" width="37" height="50" rx="2"/></g>
+          <rect y="223" width="480" height="57" fill="#a5f3df"/><path stroke="#fff" stroke-width="3" stroke-linecap="round" d="M19 253h54m44-16h50m117 18h42m45-14h86M76 265h61m234 4h23"/>
+          <g class="sb-piers"><path d="M50 181 Q177 173 240 60 Q303 173 430 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M223 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M204 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M184 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M161 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M136 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M110 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M81 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M257 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M276 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M296 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M319 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M344 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M370 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M399 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M240 53V244" stroke="#4338CA" stroke-width="12"/><path d="M227 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="240" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M430 181 Q557 173 620 60 Q683 173 810 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M603 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M584 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M564 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M541 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M516 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M490 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M461 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M637 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M656 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M676 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M699 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M724 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M750 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M779 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M620 53V244" stroke="#4338CA" stroke-width="12"/><path d="M607 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="620" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M810 181 Q937 173 1000 60 Q1063 173 1190 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M983 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M964 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M944 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M921 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M896 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M870 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M841 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1017 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1036 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1056 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1079 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1104 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1130 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1159 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1000 53V244" stroke="#4338CA" stroke-width="12"/><path d="M987 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1000" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M1190 181 Q1317 173 1380 60 Q1443 173 1570 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M1363 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1344 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1324 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1301 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1276 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1250 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1221 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1397 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1416 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1436 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1459 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1484 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1510 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1539 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1380 53V244" stroke="#4338CA" stroke-width="12"/><path d="M1367 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1380" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/><path d="M1570 181 Q1697 173 1760 60 Q1823 173 1950 181" fill="none" stroke="#4F46E5" stroke-width="3"/><path d="M1743 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1724 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1704 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1681 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1656 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1630 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1601 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1777 87V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1796 110V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1816 130V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1839 147V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1864 160V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1890 170V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1919 177V193" stroke="#818CF8" stroke-width="1.35"/><path d="M1760 53V244" stroke="#4338CA" stroke-width="12"/><path d="M1747 242h26" stroke="#3730a3" stroke-width="6"/><circle cx="1760" cy="53" r="7" fill="#34D399" stroke="#312E81" stroke-width="3"/></g>
+          <path d="M0 195H480" stroke="#312e81" stroke-width="11"/>
+          <g fill="#047857" stroke="white" stroke-width="4"><circle cx="240" cy="195" r="10"/></g>
+        </svg>
+          <nav aria-label="Jump to a milestone"><a href="#stage-0" aria-label="Go to Year 1" aria-current="step">1</a><a href="#stage-1" aria-label="Go to Year 2">2</a><a href="#stage-2" aria-label="Go to Year 3">3</a><a href="#stage-3" aria-label="Go to Year 4">4</a><a href="#stage-4" aria-label="Go to After college">5</a></nav>
+        </div>
+        <ol class="sb-stops">
+      <li id="stage-0" tabindex="-1">
+        <span class="sb-chip">Year 1</span> <b>2 of 8 skills</b><h3>Start with a small problem</h3><p>Build a study planner. Save tasks in a file and commit your changes.</p>
+        <dl><dt>Added</dt><dd>Python and Git</dd><dt>Gap</dt><dd>SQL queries</dd></dl>
+      </li>
+      <li id="stage-1" tabindex="-1">
+        <span class="sb-chip">Year 2</span> <b>4 of 8 skills</b><h3>Put the data to work</h3><p>Move tasks into two linked tables. Write a query that finds overdue work.</p>
+        <dl><dt>Added</dt><dd>SQL and data modelling</dd><dt>Gap</dt><dd>REST APIs</dd></dl>
+      </li>
+      <li id="stage-2" tabindex="-1">
+        <span class="sb-chip">Year 3</span> <b>6 of 8 skills</b><h3>Build something others can use</h3><p>Publish the planner API. Ask a classmate to create a task using your guide.</p>
+        <dl><dt>Added</dt><dd>REST APIs and documentation</dd><dt>Gap</dt><dd>Unit testing</dd></dl>
+      </li>
+      <li id="stage-3" tabindex="-1">
+        <span class="sb-chip">Year 4</span> <b>7 of 8 skills</b><h3>Check the internship fit</h3><p>Test the deadline logic. Seven skills now match the brief. Can the API and database work together?</p>
+        <dl><dt>Added</dt><dd>Unit testing</dd><dt>Gap</dt><dd>Integration testing</dd></dl>
+      </li>
+      <li id="stage-4" tabindex="-1">
+        <span class="sb-chip">After college</span> <b>8 of 8 skills</b><h3>Prove it end to end</h3><p>Test a task from request to database and back. Add the result to your portfolio, then choose a new role to compare.</p>
+        <dl><dt>Added</dt><dd>Integration testing</dd><dt>Beyond</dt><dd>Next goal • Monitoring</dd></dl>
+      </li>
+        </ol>
+      </div>
+    </section>
+    <section id="portals" class="sb-section">
+      <div class="sb-wrap">
+        <span class="sb-kicker">Choose your portal</span>
+        <h2>Where do you fit in?</h2>
+        <div class="sb-grid">
+      <article class="sb-audience sb-r0">
+        <h3><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9zm4 3v5q6 5 12 0v-5m4-3v7"/></svg>Student</h3><p>Compare your skills with an internship and see what to practise next.</p>
+        <button type="button" data-register="Student" aria-label="Find my skills – Create Student account">Find my skills <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </article>
+      <article class="sb-audience sb-r1">
+        <h3><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1V5zm9 1v14"/></svg>Academician</h3><p>Bring an industry problem into class and guide a student project.</p>
+        <button type="button" data-register="Academician" aria-label="Join as faculty – Create Academician account">Join as faculty <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </article>
+      <article class="sb-audience sb-r2">
+        <h3><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 11q9 5 18 0m-9 1v3"/></svg>Industry</h3><p>Post an opportunity and compare student work with the skills it needs.</p>
+        <button type="button" data-register="Industry" aria-label="Join as employer – Create Industry account">Join as employer <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </article>
+      <article class="sb-audience sb-r3">
+        <h3><svg class="sb-icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Institution</h3><p>Compare cohort skills with employer demand to plan the next workshop.</p>
+        <button type="button" data-register="Institution" aria-label="Register institution – Create Institution account">Register institution <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </article>
+        </div>
+      </div>
+    </section>
+    <section id="features" class="sb-wrap sb-section">
+      <span class="sb-kicker">How it works</span>
+      <h2>Turn a skill gap into a project.</h2>
+      <ol class="sb-grid sb-steps">
+      <li><b>01</b><h3>Assess</h3><p>Identify the skills you can already demonstrate.</p></li>
+      <li><b>02</b><h3>Match</h3><p>Compare your profile with an opportunity.</p></li>
+      <li><b>03</b><h3>Collaborate</h3><p>Work through a project with peers or a mentor.</p></li>
+      <li><b>04</b><h3>Grow</h3><p>Add the evidence and check your next gap.</p></li>
+      </ol>
+    </section>
+    <section class="sb-wrap sb-banner">
+      <div><h2>What will you build next?</h2><p>Choose your portal to get started.</p></div>
+      <button type="button" class="sb-button" data-register="">Create account <svg class="sb-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </section>
+  </main>
+  <footer class="sb-wrap"><a class="sb-logo" href="#landing" aria-label="SkillBridge home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" fill="#4F46E5" rx="10"/><path d="M7 24V13m22 11V13M7 16q11-13 22 0M7 24q11-14 22 0" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="26" r="3" fill="#6EE7B7"/></svg>SkillBridge</a><a href="#landing">Back to top ↑</a><button type="button" data-login>Login</button></footer>
+</div>
+<dialog id="login" aria-labelledby="sb-title" aria-describedby="sb-summary">
+  <button type="button" id="sb-close" aria-label="Close portal">×</button>
+  <h2 id="sb-title">Enter your portal</h2>
+  <p id="sb-summary">Use your SkillBridge account to continue.</p>
+  <div class="sb-modes" role="group" aria-label="Account action">
+    <button type="button" id="loginTab" aria-pressed="true">Login</button>
+    <button type="button" id="registerTab" aria-pressed="false">Create account</button>
+  </div>
+  <form id="authForm" novalidate>
+    <div id="authNameWrap"><label for="authName">Full name</label><input id="authName" autocomplete="name" minlength="2"></div>
+    <div><label for="authEmail">Email</label><input id="authEmail" autocomplete="email" type="email" required></div>
+    <div><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" aria-describedby="sb-hint"><small id="sb-hint">At least 6 characters</small></div>
+    <div id="authRoleField"><label for="authRole">Portal</label><select id="authRole"><option>Student</option><option>Academician</option><option>Industry</option><option>Institution</option></select></div>
+    <div id="authOrgField"><label for="authOrg">Organization / Institution (optional)</label><input id="authOrg" autocomplete="organization"></div>
+    <div id="sb-message" role="status" aria-atomic="true"></div>
+    <button class="sb-button" id="authSubmit" type="submit">Login to SkillBridge →</button>
+  </form>
+</dialog>
 <section id="app" class="app hidden"><aside class="sidebar"><div class="brand"><span class="brand-mark">SB</span><span>SkillBridge</span></div><div class="role-pill" id="rolePill"></div><nav id="sideNav"></nav><div class="side-bottom"><button onclick="logout()">↪ Sign out</button></div></aside><main class="workspace"><header class="app-header"><button class="mobile-menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button><div><span class="eyebrow" id="pageEyebrow">PORTAL</span><h1 id="pageTitle">Dashboard</h1></div><div class="profile"><span class="avatar" id="avatar">S</span><div><b id="userName"></b><small id="userRole"></small></div></div></header><div id="content"></div></main></section>
-<script src="api.js"></script><script src="app.js"></script><script src="market.js"></script><script src="enhancements.js"></script></body></html>
+<script src="api.js"></script><script src="app.js"></script><script src="market.js"></script><script src="enhancements.js"></script>
+<script src="landing.js"></script>
+</body></html>

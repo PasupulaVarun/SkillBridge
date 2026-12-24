@@ -2,11 +2,54 @@ let authMode="login";
 const state={role:"Student",page:"Dashboard",user:null,backendOnline:false,profile:null,recommendations:[],opportunities:[],applications:[],enrollments:[],portfolio:[],collaborations:[],analytics:null,notifications:[]};
 const navs={Student:["Dashboard","Skill Assessment","Skill Profile","Recommendations","Live Market","Opportunities","Applications","Notifications","Learning","Portfolio","Collaboration Hub"],Academician:["Dashboard","Faculty Opportunities","Research","Training","Mentorship","Collaboration Hub"],Industry:["Dashboard","Post Opportunity","Candidates","Opportunities","Training Programs","Collaboration Hub"],Institution:["Dashboard","Skill Gap Analytics","Internships & Placements","Reports","Collaboration Hub"]};
 const roleData={Student:"STUDENT PORTAL",Academician:"ACADEMICIAN PORTAL",Industry:"INDUSTRY PORTAL",Institution:"INSTITUTION PORTAL"};const $=id=>document.getElementById(id);
-function toast(x){$("toast").textContent=x;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
-function openLogin(){document.getElementById("landing").classList.add("hidden");document.getElementById("login").classList.remove("hidden");setAuthMode("login")}
-function showLanding(){$("app").classList.add("hidden");$("login").classList.add("hidden");$("landing").classList.remove("hidden")}
-function scrollToId(id){$(id)?.scrollIntoView({behavior:"smooth"})}
-function setAuthMode(m){authMode=m;$("loginTab").classList.toggle("active",m==="login");$("registerTab").classList.toggle("active",m==="register");$("authNameWrap").style.display=m==="register"?"grid":"none";$("authRoleField").style.display=m==="register"?"grid":"none";$("authOrgField").style.display=m==="register"?"grid":"none";$("authSubmit").textContent=m==="register"?"Create SkillBridge account →":"Login to SkillBridge →"}
+function toast(x){
+  if ($("login").open) {
+    const message = $("sb-message");
+    message.classList.toggle("success", String(x).startsWith("Account created"));
+    message.textContent = x;
+    message.scrollIntoView({block:"nearest",behavior:"instant"});
+    return;
+  }
+  $("toast").textContent=x;
+  $("toast").classList.add("show");
+  setTimeout(()=>$("toast").classList.remove("show"),2200);
+}
+let portalOpener;
+function openLogin(mode="login", role="Student"){
+  portalOpener = document.activeElement;
+  if (!authSubmitting) {
+    $("authRole").value = role || "Student";
+    setAuthMode(mode);
+  }
+  if (!$("login").open) $("login").showModal();
+  $("login").scrollTop = 0;
+  $(authMode==="register" ? "authName" : "authEmail").focus();
+}
+function showLanding(){
+  if ($("login").open) $("login").close();
+  $("app").classList.add("hidden");
+  $("landing").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"instant"});
+  document.querySelector("[data-login]").focus({preventScroll:true});
+}
+function scrollToId(id){$(id)?.scrollIntoView({behavior:"auto"})}
+function setAuthMode(m){
+  authMode=m;
+  const registration=m==="register";
+  for (const [id,enabled] of [["loginTab",!registration],["registerTab",registration]]) {
+    $(id).classList.toggle("active",enabled);
+    $(id).setAttribute("aria-pressed",String(enabled));
+  }
+  for (const id of ["authNameWrap","authRoleField","authOrgField"]) {
+    $(id).style.display=registration?"grid":"none";
+  }
+  $("authName").required=registration;
+  $("authPassword").autocomplete=registration?"new-password":"current-password";
+  $("authPassword").value="";
+  $("sb-message").textContent="";
+  $("sb-summary").textContent=registration?"Choose a portal for your new account.":"Use your SkillBridge account to continue.";
+  $("authSubmit").textContent=registration?"Create SkillBridge account →":"Login to SkillBridge →";
+}
 let authSubmitting=false;
 async function submitAuth(event){
  if(event&&typeof event.preventDefault==="function")event.preventDefault();
@@ -21,6 +64,7 @@ async function submitAuth(event){
  const btn=$("authSubmit");
  if(!btn)return toast("Sign-in form did not load correctly. Refresh and try again.");
  authSubmitting=true;
+ $("loginTab").disabled=$("registerTab").disabled=true;
  const submittingMode=authMode;
  btn.disabled=true;
  btn.setAttribute("aria-busy","true");
@@ -30,6 +74,7 @@ async function submitAuth(event){
    await apiPost("/auth/register",{name,email,password,role:$("authRole")?.value||"Student",organization:$("authOrg")?.value.trim()||""});
    $("authEmail").value=email;
    setAuthMode("login");
+   if ($("login").open) $("authPassword").focus();
    toast("Account created successfully. Log in with your email and password.");
    return;
   }
@@ -43,6 +88,7 @@ async function submitAuth(event){
   console.error("SkillBridge authentication failed:",e);
  }finally{
   authSubmitting=false;
+  $("loginTab").disabled=$("registerTab").disabled=false;
   if(btn.isConnected){
    btn.disabled=false;
    btn.removeAttribute("aria-busy");
@@ -50,7 +96,12 @@ async function submitAuth(event){
   }
  }
 }
-async function enter(user){state.user=user;state.role=user.role;state.page="Dashboard";$("landing").classList.add("hidden");$("login").classList.add("hidden");$("app").classList.remove("hidden");shell();state.opportunities=[];await loadBackendData();startNotificationStream();await render()}
+async function enter(user){state.user=user;state.role=user.role;state.page="Dashboard";$("landing").classList.add("hidden");if ($("login").open) $("login").close();
+ $("app").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"instant"});
+ $("pageTitle").tabIndex=-1;
+ $("pageTitle").focus({preventScroll:true});
+ shell();state.opportunities=[];await loadBackendData();startNotificationStream();await render()}
 function shell(){$("rolePill").textContent=state.role.toUpperCase();const n=state.user?.name||"User";$("userName").textContent=n;$("userRole").textContent=state.role;$("avatar").textContent=n[0].toUpperCase();$("sideNav").innerHTML=navs[state.role].map(x=>`<button class="${x===state.page?"active":""}" onclick="go('${x}')">${x}</button>`).join("")}
 async function logout(){try{await apiPost("/auth/logout",{})}catch{}if(notificationSource){notificationSource.close();notificationSource=null}state.user=null;state.profile=null;state.recommendations=[];state.applications=[];state.enrollments=[];state.portfolio=[];state.notifications=[];localStorage.removeItem("skillbridge_user");localStorage.removeItem("skillbridge_token");showLanding()}
 async function boot(){setAuthMode("login");try{const u=await apiGet("/auth/me");localStorage.setItem("skillbridge_user",JSON.stringify(u));await enter(u)}catch{localStorage.removeItem("skillbridge_user")}}

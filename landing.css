@@ -1,0 +1,212 @@
+/* The signed-in workspace retains its original theme. */
+#landing, #login {
+  --bg-canvas:#F8FAFC; --bg-surface:#FFFFFF; --border-subtle:#E2E8F0;
+  --text-primary:#0F172A; --text-secondary:#475569;
+  --brand-primary:#4F46E5; --brand-primary-hover:#4338CA;
+  --accent-match:#10B981; --accent-match-bg:#ECFDF5; --match-ink:#047857;
+  --sb-radius:20px; --sb-line:1px solid var(--border-subtle);
+  background:var(--bg-canvas); color:var(--text-primary); line-height:1.55;
+  overflow-wrap:anywhere; color-scheme:light;
+}
+#landing :where(h1,h2,h3,p,ol,dl,dd), #login :where(h2,p) { margin:0; padding:0 }
+#landing :where(button,a), #login button { font-weight:600; text-decoration:none; color:inherit }
+#landing button, #login button { border:0; padding:0; background:transparent; min-height:44px }
+#landing :where(button,a,li,section):focus-visible, #login :focus-visible { outline:3px solid #4338CA; outline-offset:3px; border-radius:6px }
+#landing a:hover { color:var(--brand-primary) }
+#landing svg { flex:none }
+#landing .sb-skip { position:fixed; z-index:3; inset:8px auto auto 10px; background:white; padding:12px; transform:translateY(-160%) }
+#landing .sb-skip:focus { transform:none }
+#landing .sb-wrap { width:min(1160px,100% - clamp(32px,9vw,120px)); margin-inline:auto }
+#landing header { background:white; border-bottom:var(--sb-line) }
+#landing :where(.sb-nav,.sb-logo,.sb-account,.sb-links,.sb-actions,.sb-label,.sb-example,.sb-example a,footer) { display:flex; align-items:center; gap:12px }
+#landing .sb-nav, #landing footer { min-height:76px; justify-content:space-between; font-size:14px }
+#landing .sb-logo { letter-spacing:-.055em; font-size:22px; font-weight:800; gap:9px }
+#landing .sb-links { gap:30px; color:var(--text-secondary) }
+#landing .sb-account { gap:24px }
+#landing .sb-button, #login .sb-button {
+  display:inline-flex; justify-content:center; align-items:center; gap:10px;
+  border-radius:12px; background:var(--brand-primary); color:white; padding:0 21px; min-height:52px;
+  font-weight:700; font-size:15px; border:1px solid transparent;
+  box-shadow:0 5px 12px #4f46e524; transition:background .18s,box-shadow .18s;
+}
+#landing .sb-nav .sb-button { min-height:44px; font-size:14px; padding:0 16px }
+#landing .sb-button:hover, #login .sb-button:hover { color:white; background:var(--brand-primary-hover); box-shadow:0 6px 14px #4338ca36 }
+#landing .sb-outline { color:var(--text-primary); background:white; border-color:#CBD5E1; box-shadow:0 2px 4px #0f172a06 }
+#landing .sb-outline:hover { background:#eef2ff; color:var(--brand-primary-hover) }
+#landing .sb-lead {
+  background:radial-gradient(ellipse at 78% 50%,#dbdeff 0%,transparent 48%),linear-gradient(110deg,#fff,#f4f6ff 80%,#effcf9);
+  position:relative; isolation:isolate; border-bottom:var(--sb-line)
+}
+#landing .sb-lead::before {
+  position:absolute; content:""; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(#4f46e544 1px,transparent 1.25px) 0 0 / 17px 17px;
+  mask-image:linear-gradient(80deg,transparent 43%,#000 96%);
+}
+#landing .sb-hero { display:grid; align-items:center; gap:clamp(32px,5vw,84px); grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); padding-block:clamp(60px,7vw,116px) }
+#landing .sb-label, #landing .sb-kicker, #landing .sb-chip {
+  color:var(--brand-primary-hover); font-size:12px; font-weight:700; letter-spacing:.105em; text-transform:uppercase
+}
+#landing .sb-label { gap:9px }
+#landing .sb-label span { width:22px; height:3px; border-radius:8px; background:var(--brand-primary) }
+#landing h1 { font-size:clamp(40px,5.15vw,70px); letter-spacing:-.055em; line-height:1.06; font-weight:800; margin:18px 0 22px; text-wrap:balance }
+#landing h1 em { font-style:normal; color:var(--brand-primary) }
+#landing p, #login p { color:var(--text-secondary) }
+#landing .sb-copy p { font-size:clamp(17px,1.45vw,20px); line-height:1.6; max-width:48ch }
+#landing .sb-actions { margin-top:30px; flex-wrap:wrap }
+#landing .sb-preview {
+  width:100%; min-width:0; padding:clamp(18px,2.1vw,30px); background:white;
+  border-radius:26px; border:1px solid #dce1f3;
+  box-shadow:0 26px 58px -20px #312e8133,0 0 0 7px #ffffff80;
+}
+#landing [role=tablist], #login .sb-modes { background:#f1f5f9; border-radius:12px; display:flex; gap:2px; padding:4px }
+#landing [role=tab], #login .sb-modes button { border-radius:9px; color:var(--text-secondary); font-size:clamp(12px,1vw,14px); flex:auto; padding:0 5px }
+#landing [role=tab][aria-selected=true], #login .sb-modes .active { background:white; color:var(--brand-primary-hover); box-shadow:0 2px 7px #0f172a17 }
+#landing .sb-snapshot { display:flex; gap:clamp(14px,2vw,30px); align-items:center; padding-block:30px; color:var(--text-secondary); font-size:14px }
+#landing .sb-snapshot h2 { font-size:clamp(20px,1.97vw,28px); margin:5px 0; color:var(--text-primary); line-height:1.18; letter-spacing:-.045em }
+#landing .sb-snapshot .sb-kicker { color:var(--match-ink); letter-spacing:.08em; font-size:11px }
+#landing .sb-ring, #landing .sb-seal {
+  position:relative; width:clamp(90px,8.9vw,128px); aspect-ratio:1; flex:none; display:grid; place-items:center; border-radius:50%;
+  color:var(--text-primary); font-weight:800; font-size:clamp(26px,2.5vw,38px); letter-spacing:-.05em
+}
+#landing .sb-ring svg { position:absolute; inset:0; fill:none; stroke:#e2e8f0; stroke-width:8; transform:rotate(-90deg) }
+#landing .sb-ring circle+circle { stroke:var(--accent-match); stroke-linecap:round }
+#landing .sb-seal { background:#eef2ff; color:var(--brand-primary) }
+#landing .sb-seal svg { width:44%; height:44% }
+#landing .sb-proof { display:grid; gap:12px; border-top:var(--sb-line); padding-block:18px; font-size:14px }
+#landing .sb-proof>div { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+#landing .sb-proof span { color:var(--text-secondary) }
+#landing .sb-proof b { font-weight:600; color:var(--match-ink); background:var(--accent-match-bg); padding:5px 10px; border-radius:8px }
+#landing .sb-proof div+div b { color:#92400e; background:#FEF3C7 }
+#landing .sb-example { border-top:var(--sb-line); padding-top:10px; justify-content:space-between; font-size:13px; color:var(--text-secondary); flex-wrap:wrap }
+#landing .sb-example a { color:var(--brand-primary-hover); min-height:44px; gap:5px }
+#landing .sb-section { padding-block:clamp(54px,6vw,92px) }
+#landing .sb-section h2, #landing .sb-banner h2 { font-size:clamp(32px,3.55vw,50px); letter-spacing:-.05em; line-height:1.12; margin-top:10px }
+#landing .sb-section>p { margin-block:16px; font-size:18px; max-width:64ch }
+#landing .sb-story { display:grid; grid-template-columns:1.04fr 1fr; align-items:start; gap:6%; margin-top:38px }
+#landing .sb-camera { position:sticky; top:max(24px,calc(50vh - 220px)); border-radius:var(--sb-radius); background:white; box-shadow:0 12px 45px -25px #312e8144; border:var(--sb-line) }
+#landing .sb-meter { padding:18px 22px; display:flex; justify-content:space-between; align-items:center; font-weight:700; gap:10px; flex-wrap:wrap }
+#landing .sb-meter strong { color:var(--match-ink) }
+#landing .sb-scene { display:block; width:100%; overflow:hidden }
+#landing .sb-camera nav { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:14px }
+#landing .sb-camera a { display:grid; place-items:center; border-radius:50%; background:#eef2ff; width:44px; height:44px; color:var(--brand-primary-hover) }
+#landing .sb-camera a[aria-current] { background:var(--brand-primary); color:white }
+#landing ol { list-style:none }
+#landing .sb-stops li { padding:clamp(26px,3.5vw,56px) 0; border-top:var(--sb-line); scroll-margin-block-start:20vh }
+#landing .sb-stops li>b { color:var(--match-ink); font-size:14px; margin-left:10px }
+#landing .sb-chip { background:#eef2ff; padding:6px 10px; letter-spacing:.04em; border-radius:20px }
+#landing .sb-stops h3 { font-size:clamp(24px,2.5vw,34px); line-height:1.17; letter-spacing:-.04em; margin:22px 0 12px }
+#landing .sb-stops dl { display:grid; grid-template-columns:auto 1fr; gap:6px 18px; margin-top:18px; font-size:15px }
+#landing dt { color:var(--text-secondary) }
+#landing dd { font-weight:600 }
+#landing #portals { background:#eef2ff }
+#landing .sb-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:34px }
+#landing .sb-grid>* { background:white; border:var(--sb-line); border-radius:var(--sb-radius); padding:24px; transition:transform .18s,border-color .18s,box-shadow .18s }
+#landing .sb-audience { display:flex; flex-direction:column; gap:16px; align-items:start }
+#landing .sb-r0 { --pill:#EEF2FF; --ink:#4338CA }
+#landing .sb-r1 { --pill:#FEF3C7; --ink:#B45309 }
+#landing .sb-r2 { --pill:#D1FAE5; --ink:#047857 }
+#landing .sb-r3 { --pill:#E0F2FE; --ink:#0369A1 }
+#landing .sb-audience h3 { font-size:15px; color:var(--ink); background:var(--pill); border-radius:30px; padding:7px 12px; display:flex; gap:8px; align-items:center }
+#landing .sb-audience button { display:flex; align-items:center; gap:6px; font-size:14px; margin-top:auto; color:var(--brand-primary-hover); text-align:left }
+#landing .sb-audience button:hover, #landing footer a:hover, #landing [data-login]:hover { text-decoration:underline; text-underline-offset:5px }
+#landing .sb-steps b { color:var(--brand-primary); font-size:16px }
+#landing .sb-steps h3 { font-size:24px; letter-spacing:-.04em; margin:22px 0 6px }
+@media (hover:hover) {
+  #landing .sb-grid>*:hover { transform:translateY(-3px); border-color:#a5b4fc; box-shadow:0 10px 28px #312e8110 }
+}
+#landing .sb-banner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; color:white; background:linear-gradient(120deg,#312E81,#4F46E5); padding:clamp(24px,5vw,68px); border-radius:24px }
+#landing .sb-banner h2 { margin:0 }
+#landing .sb-banner p { color:#e0e7ff; margin-top:12px }
+#landing .sb-banner button { background:white; color:var(--brand-primary-hover); box-shadow:none }
+#landing .sb-banner button:hover { background:#eef2ff; color:#312e81 }
+#landing .sb-banner button:focus-visible { outline-color:white }
+#landing footer { min-height:120px; flex-wrap:wrap; padding-block:20px }
+#landing footer a:nth-child(2) { margin-left:auto }
+html:has(#login[open]) { overflow-y:hidden }
+#login { margin:auto; width:min(460px,100% - 28px); max-width:none; max-height:calc(100dvh - 28px); padding:clamp(20px,4vw,32px); border:0; border-radius:22px; background:white; box-shadow:0 28px 100px #0f172a50; overscroll-behavior:contain }
+#login::backdrop { background:#11183899; backdrop-filter:blur(5px) }
+#login #sb-close { position:absolute; top:12px; right:12px; width:44px; font-size:28px; font-weight:400; border-radius:50%; line-height:1 }
+#login #sb-close:hover { background:#eef2ff }
+#login h2 { font-size:26px; padding-right:34px; letter-spacing:-.04em }
+#login p, #login .sb-modes button { font-size:14px }
+#login .sb-modes { margin:20px 0 16px }
+#authForm { display:grid; gap:14px }
+#authForm>div { display:grid; gap:5px; min-width:0 }
+#login label { font-weight:600; font-size:14px }
+#login :is(input,select) { width:100%; min-width:0; border:1px solid #64748b; border-radius:10px; background:white; color:var(--text-primary); padding:10px 12px; min-height:46px; font-size:16px }
+#login small { color:var(--text-secondary) }
+#login #sb-message { color:#9f1239; font-size:14px }
+#login #sb-message:empty { display:none }
+#login #sb-message.success { color:var(--match-ink) }
+#login button:disabled { opacity:.75; cursor:wait }
+@media (width < 1024px) {
+  #landing .sb-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #landing .sb-hero { grid-template-columns:minmax(0,1fr); justify-items:center; padding-block:48px 58px; gap:40px }
+  #landing .sb-copy { text-align:center; max-width:700px }
+  #landing h1 { font-size:clamp(38px,7.4vw,60px) }
+  #landing .sb-actions, #landing .sb-label { justify-content:center }
+  #landing .sb-preview { max-width:560px }
+  #landing .sb-copy p { margin-inline:auto }
+  #landing .sb-snapshot h2 { font-size:24px }
+  #landing .sb-snapshot { padding-block:22px }
+}
+@media (width < 900px) {
+  #landing .sb-links { display:none }
+  #landing .sb-story { display:block }
+  #landing .sb-camera { display:none }
+  #landing .sb-stops { margin-left:6px; padding-left:22px; border-left:2px solid #c7d2fe }
+  #landing .sb-stops li { position:relative; scroll-margin-top:10px }
+  #landing .sb-stops li::before { content:""; position:absolute; width:11px; height:11px; top:32px; left:-30px; background:var(--accent-match); border:1px solid #047857; border-radius:50% }
+}
+@media (height < 580px) { #landing .sb-camera { position:static } }
+@media (width < 640px) {
+  #landing .sb-nav { min-height:66px }
+  #landing .sb-logo { font-size:19px; gap:7px }
+  #landing .sb-logo svg { width:31px; height:31px }
+  #landing .sb-account .sb-button { display:none }
+  #landing .sb-account [data-login] { color:var(--brand-primary-hover); padding-inline:12px; background:#eef2ff; border-radius:10px }
+  #landing .sb-hero { padding-block:38px 44px; gap:32px }
+  #landing .sb-copy { text-align:left }
+  #landing .sb-label { justify-content:start; font-size:11px }
+  #landing h1 { font-size:clamp(34px,10.45vw,54px); margin-block:16px }
+  #landing .sb-copy p { font-size:16px; margin:0 }
+  #landing .sb-actions { flex-direction:column; align-items:stretch; gap:10px; margin-top:22px }
+  #landing .sb-actions .sb-button, #landing .sb-banner .sb-button { width:100% }
+  #landing .sb-grid { grid-template-columns:minmax(0,1fr); gap:14px; margin-top:24px }
+  #landing .sb-preview { padding:14px; border-radius:18px; box-shadow:0 12px 40px #312e8115 }
+  #landing .sb-snapshot { font-size:13px; gap:12px }
+  #landing .sb-snapshot h2 { font-size:19px }
+  #landing .sb-snapshot .sb-kicker { font-size:10px }
+  #landing .sb-ring, #landing .sb-seal { width:76px; font-size:22px }
+  #landing .sb-example { gap:4px; font-size:12px }
+  #landing .sb-proof { font-size:13px }
+  #landing .sb-section>p { font-size:16px }
+  #landing footer .sb-logo { width:100% }
+  #landing footer a:nth-child(2) { margin-left:0 }
+}
+@media (width < 480px) {
+  #landing [role=tablist] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #landing [role=tab] { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) {
+  html:has(#landing) { scroll-behavior:auto }
+  #landing *, #login * { transition:none !important; animation:none !important }
+  #landing .sb-grid>*:hover { transform:none }
+  #landing .sb-camera { position:static }
+}
+
+/* A compact camera keeps the bridge visible on tall phones without hiding the text. */
+@media (width < 900px) and (height >= 660px) and (prefers-reduced-motion:no-preference) {
+  #landing .sb-camera { display:block; top:0; z-index:1; margin-bottom:18px; border-radius:14px }
+  #landing .sb-meter { font-size:13px; padding:10px 12px }
+  #landing .sb-camera nav { display:none }
+  #landing .sb-scene { height:clamp(110px,17vh,150px); background:linear-gradient(#e0e7ff,#f8fafc); border-radius:0 0 14px 14px }
+  #landing .sb-stops li { scroll-margin-top:calc(17vh + 60px) }
+}
+
+#landing .sb-score-note { font-size:13px; margin:-6px 0 5px; color:var(--brand-primary-hover) }
+#landing .sb-score-note summary { line-height:1.4; padding:13px 0; cursor:pointer; font-weight:600 }
+#landing .sb-score-note p { padding:0 0 14px }
+#landing .sb-score-note summary:focus-visible { outline:3px solid #4338CA; outline-offset:2px }
+#landing .sb-panel:not(#example-0) .sb-proof { min-height:157px }
+@media (width < 480px) { #landing .sb-panel:not(#example-0) .sb-proof { min-height:147px } }
