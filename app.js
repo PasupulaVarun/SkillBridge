@@ -131,7 +131,7 @@ async function submitAuth(event){
   }
   const r=await apiPost("/auth/login",{email,password});
   if(!r||!r.user)throw new Error("The server returned an incomplete login response. Please try again.");
-  if(r.token)localStorage.setItem("skillbridge_token",r.token);
+  if(r.token && window.SKILLBRIDGE_API !== "/api")localStorage.setItem("skillbridge_token",r.token);
   localStorage.setItem("skillbridge_user",JSON.stringify(r.user));
   await enter(r.user);
  }catch(e){

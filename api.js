@@ -1,8 +1,9 @@
-window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || 'https://skillbridge-api-98h0.onrender.com/api';
+window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || (location.hostname.endsWith('.vercel.app')
+  ? '/api' : 'https://skillbridge-api-98h0.onrender.com/api');
 
 function demoToken() { return sessionStorage.getItem('skillbridge_demo') || ''; }
 function authHeaders() {
-  const token = demoToken() || localStorage.getItem('skillbridge_token');
+  const token = demoToken() || (window.SKILLBRIDGE_API === '/api' ? '' : localStorage.getItem('skillbridge_token'));
   return token ? {Authorization: 'Bearer ' + token} : {};
 }
 async function apiRequest(path, options={}) {
