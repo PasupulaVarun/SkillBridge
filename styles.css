@@ -65,3 +65,34 @@
 .status-card .btn-sm{margin-top:auto}
 .application-status+.muted{line-height:1.45}
 @media(max-width:700px){.table{min-width:720px}.card:has(>.table){overflow-x:auto}.status-detail{max-width:220px}}
+
+/* Keep navigation, controls and long data readable on small screens. */
+#app .sidebar { overflow-y:auto; display:flex; flex-direction:column; gap:4px }
+#app .side-bottom { position:static; margin-top:auto; padding-top:16px }
+#app .menu-backdrop { position:fixed; inset:0; z-index:9; border:0; background:#041113aa }
+#app .card, #app .section-title>*, #app .app-header>*, #app .row>* { min-width:0; overflow-wrap:anywhere }
+#app .card:has(.table), #app pre { overflow-x:auto }
+#app .table { min-width:680px }
+#app :is(.footer,.section-title,.market-banner) { flex-wrap:wrap; gap:12px }
+#app input[type=number] { padding:9px; max-width:6em; margin:8px; color:inherit; background:var(--panel2); border:1px solid var(--line); border-radius:8px }
+#app select option { background:#102522; color:var(--text) }
+#app button:disabled { opacity:.68; cursor:default }
+#app :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+#content[aria-busy=true] { color:var(--muted); padding-block:1rem }
+#toast { pointer-events:none; max-width:calc(100vw - 40px); overflow-wrap:anywhere }
+@media(max-width:900px) {
+  #app .sidebar { width:min(82vw,290px); background:#081b1a }
+  #app .workspace { min-width:0 }
+}
+@media(max-width:600px) {
+  #app .app-header { gap:8px }
+  #app .app-header h1 { font-size:clamp(19px,5vw,26px) }
+  #app .grid, #app .cards2 { grid-template-columns:minmax(0,1fr) }
+  #app .filter-bar>* { min-width:0; flex-basis:100% }
+  #app .section-title h2 { font-size:21px }
+  #app .assessment-form, #app .assessment-intro { padding:16px }
+  #app .field, #app .field>* { min-width:0; max-width:100% }
+}
+@media(prefers-reduced-motion:reduce) {
+  #app *, #toast { transition:none; animation:none }
+}

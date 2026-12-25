@@ -1,15 +1,67 @@
-/* SkillBridge domain expansion: richer non-placeholder surfaces. */
-const domainCopy={
-  Research:["Research Collaboration","Connect faculty with industry problem statements, applied research and co-creation opportunities.","Problem statements","Joint research","Publication support","Innovation funding"],
-  Training:["Industry Training","Browse workshops, faculty development programs and role-specific upskilling tracks.","FDP programs","Technical workshops","Soft-skill training","Certification pathways"],
-  Mentorship:["Mentorship Network","Build structured mentor relationships around career direction, projects and industry readiness.","Career mentoring","Project mentoring","Interview readiness","Research mentoring"],
-  "Training Programs":["Industry Training Programs","Publish and discover structured programs with outcomes, skills and completion evidence.","Cohort programs","Certification","Hands-on labs","Assessment"],
-  "Faculty Opportunities":["Faculty Opportunities","Discover internships, consulting, research and training opportunities aligned with academic expertise.","Industry internships","Research calls","Faculty development","Consulting"],
-  "Skill Gap Analytics":["Skill Gap Analytics","Compare current student skill supply with industry demand and identify high-priority curriculum gaps.","Demand trends","Skill coverage","Gap analysis","Curriculum signals"],
-  "Internships & Placements":["Internships & Placements","Track opportunity participation, applications and outcomes from one institution workspace.","Open roles","Application funnel","Selection outcomes","Placement insights"]
-};
-function richDomainPage(title){
- const d=domainCopy[title]||[title,"Explore SkillBridge opportunities, programs and collaboration pathways.","Discover","Track","Collaborate","Grow"];
- return '<div class="section-title"><div><span class="eyebrow">SKILLBRIDGE DOMAIN</span><h2>'+d[0]+'</h2><p class="muted">'+d[1]+'</p></div></div><div class="grid">'+d.slice(2).map((x,i)=>'<div class="card op-card"><span class="tag">0'+(i+1)+'</span><h3>'+x+'</h3><p class="muted">Industry-aligned information, participation details and next steps.</p><button class="btn-sm primary" onclick="toast(\'Module ready for live data\')">Explore →</button></div>').join('')+'</div>';
+// Each role uses its own API data. Student gaps and institution analytics stay separate.
+function domainItems(title){
+  const pattern={Research:/research|innovation/i,Training:/train|workshop|fdp/i,
+    Mentorship:/mentor|coach/i}[title];
+  return state.collaborations.filter(x=>!pattern || pattern.test([x.kind,x.title].join(" ")));
 }
-["Research","Training","Mentorship","Training Programs","Faculty Opportunities","Skill Gap Analytics","Internships & Placements"].forEach(k=>{pages[k]=()=>richDomainPage(k)});
+function collabCards(items){
+  return `<div class="grid">${items.map(x=>`<article class="card">
+    <span class="tag">${esc(x.kind)}</span><h3>${esc(x.title)}</h3>
+    <p class="muted">${esc(x.provider)}</p><p>${esc(x.description)}</p>
+    <span class="muted">${esc(x.status)}</span></article>`).join("") ||
+    empty("No programs are currently available in this category.")}</div>`;
+}
+for(const title of ["Faculty Opportunities","Research","Training","Mentorship"]){
+  pages[title]=async()=>{
+    const items=await apiGet("/collaborations?role_name=Academician");
+    if(state.role!=="Academician")return "";
+    state.collaborations=items;
+    return collabCards(domainItems(title));
+  };
+}
+pages["Training Programs"]=()=>`<div class="section-title"><h2>My training programs</h2>
+  <button class="btn-sm primary" onclick="postTraining()">Publish training</button></div>
+  <div class="grid">${state.opportunities.filter(x=>x.type==="Training"&&x.owner_id===state.user.id)
+    .map(opCard).join("")||empty("You have no open training programs.")}</div>`;
+async function postTraining(){
+  await go("Post Opportunity");
+  if($("otype"))$("otype").value="Training";
+}
+async function updateProgress(id){
+  const value=$("progress-"+id).valueAsNumber;
+  if(!Number.isInteger(value)||value<0||value>100)return toast("Use a whole number from 0 to 100.");
+  try{
+    await apiPatch("/learning/"+id,{progress:value});
+    state.enrollments=await apiGet("/learning/me");
+    toast("Progress saved");
+    await render();
+  }catch(e){toast(e.message)}
+}
+async function showSkillMatches(skill){
+  await go("Recommendations");
+  if($("recommendationSearch")){
+    $("recommendationSearch").value=skill;
+    filterRecommendations();
+  }
+}
+
+const narrow=matchMedia("(max-width:900px)");
+function setMenu(open){
+  const sidebar=$("sidebar");
+  const visible=narrow.matches&&open;
+  sidebar.classList.toggle("open",visible);
+  sidebar.inert=narrow.matches&&!visible;
+  $("menuToggle").setAttribute("aria-expanded",String(visible));
+  $("menuBackdrop").hidden=!visible;
+  if(visible)sidebar.querySelector("button.active")?.focus();
+}
+$("menuToggle").addEventListener("click",()=>setMenu(!$("sidebar").classList.contains("open")));
+$("menuBackdrop").addEventListener("click",()=>setMenu(false));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("sidebar").classList.contains("open")){
+    setMenu(false);
+    $("menuToggle").focus();
+  }
+});
+narrow.addEventListener("change",()=>setMenu(false));
+setMenu(false);

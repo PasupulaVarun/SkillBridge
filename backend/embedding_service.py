@@ -1,3 +1,4 @@
+import hashlib
 import math
 import re
 
@@ -20,7 +21,7 @@ def normalize_text(items):
 def _hash_embedding(text, dims=128):
     vec = [0.0] * dims
     for token in re.findall(r"[a-z0-9+#.-]+", text.lower()):
-        vec[hash(token) % dims] += 1.0
+        vec[int.from_bytes(hashlib.blake2b(token.encode(), digest_size=8).digest(), "big") % dims] += 1.0
     norm = math.sqrt(sum(x*x for x in vec)) or 1.0
     return [x / norm for x in vec]
 

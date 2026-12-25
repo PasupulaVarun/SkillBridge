@@ -1,57 +1,39 @@
-# SkillBridge — Academia × Industry Collaboration Portal
+# SkillBridge
 
-A full-stack SIH-ready platform connecting **Students, Academicians, Industries and Institutions** through skill profiling, intelligent opportunity matching, collaboration and analytics.
+SkillBridge connects students, academic staff, employers and institutions. This branch uses a static HTML, CSS and JavaScript interface and a FastAPI backend. The homepage contains illustrative profiles. Records from the seeded catalogue are marked as demos.
 
-## v10 release
-- Responsive dark glassmorphism frontend
-- Role-based authentication and session tokens
-- Student assessment, skill profile, recommendations and applications
-- Learning hub and digital portfolio
-- Industry opportunity publishing and candidate discovery
-- Academician collaboration surfaces
-- Institution analytics and reports
-- Explainable matching: direct coverage + semantic/synonym similarity + technical + soft skills
-- SQLite local development
-- PostgreSQL + pgvector Docker path
-- FastAPI interactive docs
+## Local development
 
-## Run locally
-```bash
-cd backend
-python -m pip install -r requirements.txt
-uvicorn main:app --reload
+Use Python 3.12 in a virtual environment. From the project root, run the following commands.
+
+```sh
+python -m pip install -r backend/requirements.txt
+python -m uvicorn main:app --app-dir backend --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` for API docs. In another terminal, serve the frontend with `python -m http.server 5500` from the project root and open `http://127.0.0.1:5500`.
+In another terminal run `python -m http.server 5500 --bind 127.0.0.1` in the repository root. Open [the portal](http://127.0.0.1:5500) and [API documentation](http://127.0.0.1:8000/docs). The local portal uses the loopback API by default. The launch scripts also start the backend.
 
-Seed demo data:
-```bash
-curl -X POST http://127.0.0.1:8000/api/seed
+With no local database URL, the API creates a SQLite file in its working directory and seeds a sample catalogue. Set DATABASE_URL in the process environment to use PostgreSQL. Bare postgres and postgresql URLs and the explicit postgresql+psycopg form use the installed psycopg 3 driver. The example environment file documents settings and is not loaded automatically. Use `docker compose up --build` for the local pgvector stack.
+
+## Tests
+
+Run these on a development machine. The default commands create temporary SQLite databases and disable external providers.
+
+```sh
+python -m pip install -r backend/requirements-dev.txt
+python tests/smoke_test.py
+python -m playwright install chromium
+python tests/browser_test.py
 ```
 
-## Docker
-```bash
-docker compose up --build
-```
+Set CHROME_BIN if Chromium is already installed. The API suite compares successful checks to the full OpenAPI operation list. The browser test starts an isolated server, creates four role accounts, checks navigation at five viewport widths and follows a student application through an employer decision. For a disposable PostgreSQL cluster only, the smoke test accepts `--postgres-test` and creates a new schema in the loopback database sbtest on port 5619.
 
-This starts PostgreSQL/pgvector and the FastAPI service.
+## Hosting and data
 
-## Repository structure
-```text
-SkillBridge/
-├── index.html
-├── styles.css
-├── app.js
-├── api.js
-├── backend/
-│   ├── main.py
-│   ├── embedding_service.py
-│   ├── requirements.txt
-│   └── Dockerfile
-├── tests/
-│   └── smoke_test.py
-└── docker-compose.yml
-```
+Vercel publishes only the eight public assets. Its /api rewrite connects the portal to the existing Render service so browsers can use the HttpOnly session cookie on the site origin. Separate-origin development hosts can use a tab-scoped token when the server returns one. The API supports a comma-separated list of exact frontend origins in FRONTEND_ORIGIN.
 
-## Production hardening
-Before public deployment, add HTTPS, secure HTTP-only cookies, secret management, rate limiting, audit logging, Alembic migrations, email verification/password reset, object storage for documents, and persistent pgvector-backed embeddings.
+For a Render deployment, confirm that DATABASE_URL targets the intended persistent database and verify a recoverable backup before replacing an existing service. A local SQLite file on a temporary filesystem can be lost on restart. The health endpoint reports the revision, database engine and vector capability without exposing credentials.
+
+Adzuna data requires ADZUNA_APP_ID and ADZUNA_APP_KEY. Configure MARKET_SYNC_SECRET for explicit synchronization. Semantic search uses lexical ranking without OPENAI_API_KEY and pgvector. Tests use a fixture for external jobs and do not contact paid providers.
+
+The separate Phase 3 career preview and the portal redesign are independent branches.

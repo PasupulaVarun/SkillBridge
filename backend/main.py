@@ -4,7 +4,8 @@ from fastapi.responses import StreamingResponse
 from typing import Optional, List
 from fastapi import FastAPI, Depends, HTTPException, Header, Cookie, Response
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, StringConstraints
+from typing import Annotated
 from sqlalchemy import create_engine, String, Integer, Float, Text, select, func, text as sql_text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session, sessionmaker
 try:
@@ -12,14 +13,19 @@ try:
 except Exception:
     Vector = None
 
-RAW_DATABASE_URL=os.getenv("DATABASE_URL","").strip()
-# Render should inject a real postgres:// or postgresql:// URL. If an old/manual
-# deployment leaves a placeholder or malformed value, fall back safely to SQLite
-# instead of crashing during import. A valid DATABASE_URL always wins.
-if RAW_DATABASE_URL.startswith(("postgres://","postgresql://","sqlite:///")):
-    DATABASE_URL=RAW_DATABASE_URL
-else:
-    DATABASE_URL="sqlite:///./skillbridge.db"
+def database_url(raw):
+    """Use the installed psycopg 3 driver. Never silently switch databases."""
+    value = raw.strip()
+    if not value and not os.getenv("RENDER"):
+        return "sqlite:///./skillbridge.db"
+    if value.startswith(("postgres://", "postgresql://")):
+        return "postgresql+psycopg://" + value.split("://", 1)[1]
+    if value.startswith(("postgresql+psycopg://", "sqlite:///")):
+        return value
+    raise RuntimeError("Set DATABASE_URL to a PostgreSQL or SQLite connection URL")
+
+
+DATABASE_URL = database_url(os.getenv("DATABASE_URL", ""))
 engine=create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread":False} if DATABASE_URL.startswith("sqlite") else {},
@@ -65,12 +71,12 @@ class Collaboration(Base):
     __tablename__="collaborations"; id:Mapped[int]=mapped_column(Integer,primary_key=True); title:Mapped[str]=mapped_column(String(200)); kind:Mapped[str]=mapped_column(String(60)); provider:Mapped[str]=mapped_column(String(200)); description:Mapped[str]=mapped_column(Text,default=""); target_role:Mapped[str]=mapped_column(String(40),default="All"); status:Mapped[str]=mapped_column(String(40),default="Open")
 PGVECTOR_ENABLED=False
 try:
-    if DATABASE_URL.startswith(("postgres://","postgresql://")):
+    if engine.dialect.name == "postgresql":
         with engine.begin() as _conn:
             _conn.execute(sql_text("CREATE EXTENSION IF NOT EXISTS vector"))
         PGVECTOR_ENABLED = Vector is not None
 except Exception as _vector_error:
-    print(f"pgvector unavailable: {_vector_error}")
+    print("pgvector unavailable:", type(_vector_error).__name__)
 
 class Notification(Base):
     __tablename__="notifications"
@@ -95,11 +101,17 @@ Base.metadata.create_all(engine)
 
 app=FastAPI(title="SkillBridge API",version="2.0.0")
 FRONTEND_ORIGIN=os.getenv("FRONTEND_ORIGIN","").strip()
-ALLOWED_ORIGINS=[x.strip() for x in FRONTEND_ORIGIN.split(",") if x.strip()] or ["http://localhost:5500","http://127.0.0.1:5500"]
-# Production frontend may run on Render or Vercel. Keep explicit configured
-# origins preferred, while allowing the platform preview/production hosts.
-ALLOWED_ORIGIN_REGEX=r"^https://([a-z0-9-]+\.)*(onrender\.com|vercel\.app)$"
-app.add_middleware(CORSMiddleware,allow_origins=ALLOWED_ORIGINS,allow_origin_regex=ALLOWED_ORIGIN_REGEX,allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in FRONTEND_ORIGIN.split(",")
+                   if origin.strip() and origin.strip() != "*"]
+ALLOWED_ORIGINS.extend([
+    "https://skillbridge-campus2career.vercel.app",
+    "https://skill-bridge-neon-theta.vercel.app",
+    "https://skillbridge-frontend-jp4j.onrender.com",
+])
+if not os.getenv("RENDER"):
+    ALLOWED_ORIGINS.extend(["http://localhost:5500", "http://127.0.0.1:5500"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT", "PATCH"], allow_headers=["*"])
 ROLES={"Student","Academician","Industry","Institution"}
 
 def db():
@@ -168,19 +180,47 @@ def score_for_profile(profile, required, context=""):
     return result
 
 
-class Register(BaseModel): name:str=Field(min_length=2); email:EmailStr; password:str=Field(min_length=6); role:str="Student"; organization:str=""
+Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+class Register(BaseModel):
+    name: str = Field(min_length=2, max_length=160, pattern=r"\S.*\S")
+    email: EmailStr = Field(max_length=200)
+    password: str = Field(min_length=6, max_length=1024)
+    role: str = "Student"
+    organization: str = Field(default="", max_length=200)
 class Login(BaseModel): email:EmailStr; password:str
-class OpportunityIn(BaseModel): title:str; type:str="Internship"; provider:str=""; location:str="Flexible"; skills:List[str]=[]; description:str=""
+class OpportunityIn(BaseModel):
+    title: Title
+    type: str = Field(default="Internship", max_length=60)
+    provider: str = Field(default="", max_length=200)
+    location: str = Field(default="Flexible", max_length=120)
+    skills: List[Title] = []
+    description: str = ""
 class ApplicationIn(BaseModel):
     opportunity_id:Optional[int]=None
     market_job_id:Optional[int]=None
-class ProfileIn(BaseModel): technical_score:float=0; soft_score:float=0; strengths:List[str]=[]; gaps:List[str]=[]; skills:List[str]=[]; interests:List[str]=[]
-class PortfolioIn(BaseModel): title:str; kind:str="Project"; description:str=""; skills:List[str]=[]
+class ProfileIn(BaseModel):
+    technical_score: float = Field(default=0, ge=0, le=100)
+    soft_score: float = Field(default=0, ge=0, le=100)
+    strengths: List[Title] = []
+    gaps: List[Title] = []
+    skills: List[Title] = []
+    interests: List[Title] = []
+class PortfolioIn(BaseModel):
+    title: Title
+    kind: str = Field(default="Project", max_length=60)
+    description: str = ""
+    skills: List[Title] = []
 class ProgressIn(BaseModel): progress:int=Field(ge=0,le=100)
 class PasswordChange(BaseModel):
     current_password:str=Field(min_length=6)
     new_password:str=Field(min_length=8)
-class CollaborationIn(BaseModel): title:str; kind:str="Workshop"; provider:str=""; description:str=""; target_role:str="Student"
+class CollaborationIn(BaseModel):
+    title: Title
+    kind: str = Field(default="Workshop", max_length=60)
+    provider: str = Field(default="", max_length=200)
+    description: str = ""
+    target_role: str = Field(default="Student", max_length=40)
 
 def op(o):
     category="skillbridge_industry" if o.owner_id else "demo"
@@ -189,7 +229,11 @@ def op(o):
 def prof(p): return {"technical_score":p.technical_score,"soft_score":p.soft_score,"strengths":parts(p.strengths),"gaps":parts(p.gaps),"skills":parts(p.skills),"interests":parts(p.interests)}
 
 @app.get("/api/health")
-def health(): return {"status":"ok","service":"SkillBridge API","version":"2.0.0"}
+def health(s: Session = Depends(db)):
+    s.execute(sql_text("SELECT 1"))
+    return {"status": "ok", "service": "SkillBridge API", "version": app.version,
+            "revision": os.getenv("RENDER_GIT_COMMIT", "local"),
+            "database": engine.dialect.name, "vector": PGVECTOR_ENABLED}
 
 @app.post("/api/auth/register",status_code=201)
 def register(x:Register,s:Session=Depends(db)):
@@ -209,7 +253,7 @@ def me(u:User=Depends(current)): return payload(u)
 @app.post("/api/auth/change-password")
 def change_password(x:PasswordChange,u:User=Depends(current),s:Session=Depends(db)):
     if not vp(x.current_password,u.password_hash): raise HTTPException(401,"Current password is incorrect")
-    u.password_hash=hp(x.new_password); s.commit()
+    u.password_hash=hp(x.new_password)
     s.query(SessionToken).filter(SessionToken.user_id==u.id).delete(synchronize_session=False); s.commit()
     return {"ok":True,"message":"Password changed; please log in again."}
 
@@ -220,7 +264,7 @@ def logout(response:Response,authorization:Optional[str]=Header(None),skillbridg
     if t:
         st=s.scalar(select(SessionToken).where(SessionToken.token==t))
         if st: s.delete(st); s.commit()
-    response.delete_cookie("skillbridge_session",path="/")
+    response.delete_cookie("skillbridge_session",path="/",secure=True,httponly=True,samesite="none")
     return {"ok":True}
 
 MARKET_TTL=300
@@ -236,7 +280,8 @@ def _dedupe_key(title,company,location):
 def _infer_skills(text):
     catalog=["Python","Java","C++","C","JavaScript","TypeScript","React","Next.js","HTML","CSS","Node.js","FastAPI","Django","Flask","PostgreSQL","SQL","MongoDB","Git","Docker","AWS","Azure","Linux","Kubernetes","Pandas","NumPy","Scikit-learn","Machine Learning","Deep Learning","Data Science","TensorFlow","PyTorch","NLP","Computer Vision","Cybersecurity","Networking","Excel","Power BI","Communication","Problem Solving"]
     hay=(text or "").lower()
-    return [x for x in catalog if x.lower() in hay]
+    return [skill for skill in catalog
+            if re.search(r"(?<![\w+#])" + re.escape(skill.lower()) + r"(?![\w+#])", hay)]
 
 def _fetch_adzuna(q,location,limit):
     app_id=os.getenv("ADZUNA_APP_ID","").strip(); app_key=os.getenv("ADZUNA_APP_KEY","").strip()
@@ -264,7 +309,10 @@ def ingest_market_jobs(q="software engineer",location="India",limit=40,s=None):
 @app.post("/api/market/sync")
 def market_sync(x:dict=None,s:Session=Depends(db)):
     secret=os.getenv("MARKET_SYNC_SECRET","").strip()
-    if secret and (x or {}).get("secret")!=secret: raise HTTPException(401,"Invalid market sync secret")
+    if not secret:
+        raise HTTPException(503, "Market sync is not configured")
+    if not secrets.compare_digest(str((x or {}).get("secret", "")).encode(), secret.encode()):
+        raise HTTPException(401, "Invalid market sync secret")
     n=ingest_market_jobs(s=s)
     return {"ok":True,"ingested":n,"source":"Adzuna" if n else "unconfigured","fetched_at":datetime.now(timezone.utc).isoformat()}
 
@@ -283,7 +331,9 @@ def market_jobs(q:Optional[str]="",location:Optional[str]="India",limit:int=20,u
         try:
             ingest_market_jobs(q=requested,location=location or "India",limit=40,s=s)
             rows=list(s.scalars(select(MarketJob).order_by(MarketJob.fetched_at.desc()).limit(500)).all())
-        except Exception as e: print(f"Market refresh failed: {e}")
+        except Exception as exc:
+            s.rollback()
+            print("Market refresh failed:", type(exc).__name__)
     terms=[norm(x) for x in re.findall(r"[A-Za-z0-9+#.]+",requested) if x.strip()]
     if terms: rows=[r for r in rows if any(t in norm(" ".join([r.title,r.company,r.description,r.skills])) for t in terms)]
     if location: rows=[r for r in rows if location.lower() in r.location.lower() or "remote" in r.location.lower()]
@@ -329,11 +379,15 @@ def opportunities_all(s:Session=Depends(db)):
 @app.post("/api/opportunities",status_code=201)
 def create_opportunity(x:OpportunityIn,u:User=Depends(role("Industry")),s:Session=Depends(db)):
     o=Opportunity(title=x.title,type=x.type,provider=x.provider or u.organization or u.name,location=x.location,skills=", ".join(x.skills),description=x.description,owner_id=u.id)
-    s.add(o); s.commit(); s.refresh(o)
-    _index_opportunity(o,s)
+    s.add(o); s.flush()
     for student in s.scalars(select(User).where(User.role=="Student")).all():
         s.add(Notification(user_id=student.id,type="opportunity",title="New opportunity",message=o.title))
     s.commit()
+    try:
+        _index_opportunity(o,s)
+    except Exception as exc:
+        s.rollback()
+        print("Opportunity indexing skipped:", type(exc).__name__)
     return op(o)
 @app.patch("/api/opportunities/{oid}/close")
 def close_opportunity(oid:int,u:User=Depends(role("Industry")),s:Session=Depends(db)):
@@ -356,7 +410,9 @@ def recommendations(u:User=Depends(role("Student")),s:Session=Depends(db)):
     if p and (profile.get("skills") or profile.get("interests")):
         q=" ".join((profile.get("skills") or [])[:5] + (profile.get("interests") or [])[:2])
         try: ingest_market_jobs(q=q or "software engineer",location="India",limit=40,s=s)
-        except Exception as e: print(f"Recommendation market refresh failed: {e}")
+        except Exception as exc:
+            s.rollback()
+            print("Recommendation market refresh failed:", type(exc).__name__)
     out=[]
     for o in s.scalars(select(Opportunity).where(Opportunity.status!="Closed")).all():
         context=" ".join([o.title,o.type,o.provider,o.location,o.description])
@@ -368,6 +424,8 @@ def recommendations(u:User=Depends(role("Student")),s:Session=Depends(db)):
     return sorted(out,key=lambda x:(x["match"],x["skill_coverage"]),reverse=True)
 @app.post("/api/applications",status_code=201)
 def apply(x:ApplicationIn,u:User=Depends(role("Student")),s:Session=Depends(db)):
+    if x.opportunity_id is not None and x.market_job_id is not None:
+        raise HTTPException(400, "Choose one opportunity")
     if x.market_job_id is not None:
         j=s.get(MarketJob,x.market_job_id)
         if not j: raise HTTPException(404,"Live market opportunity not found")
@@ -381,7 +439,7 @@ def apply(x:ApplicationIn,u:User=Depends(role("Student")),s:Session=Depends(db))
     o=s.get(Opportunity,x.opportunity_id)
     if not o or o.status=="Closed": raise HTTPException(404,"Opportunity not available")
     if s.scalar(select(Application).where(Application.student_id==u.id,Application.opportunity_id==o.id)): raise HTTPException(409,"Already applied")
-    a=Application(student_id=u.id,opportunity_id=o.id);s.add(a);s.commit();s.refresh(a)
+    a=Application(student_id=u.id,opportunity_id=o.id);s.add(a);s.flush()
     s.add(Notification(user_id=u.id,type="application",title="Application submitted",message=f"Your application for {o.title} was submitted."))
     if o.owner_id: s.add(Notification(user_id=o.owner_id,type="application",title="New application",message=f"{u.name} applied for {o.title}."))
     s.commit()
@@ -412,7 +470,7 @@ def application_status(aid:int,status:str,u:User=Depends(role("Industry")),s:Ses
 @app.get("/api/candidates/{oid}")
 def candidates(oid:int,u:User=Depends(role("Industry")),s:Session=Depends(db)):
     o=s.get(Opportunity,oid)
-    if not o or o.owner_id not in (0,u.id): raise HTTPException(404,"Opportunity not found")
+    if not o or o.owner_id!=u.id: raise HTTPException(404,"Opportunity not found")
     out=[]
     for st in s.scalars(select(User).where(User.role=="Student")).all():
         p=s.scalar(select(SkillProfile).where(SkillProfile.owner_id==st.id))
@@ -483,7 +541,7 @@ def analytics(u:User=Depends(role("Institution")),s:Session=Depends(db)):
     supply={};demand={}
     for p in s.scalars(select(SkillProfile)).all():
         for k in parts(p.skills): supply[k]=supply.get(k,0)+1
-    for o in s.scalars(select(Opportunity)).all():
+    for o in s.scalars(select(Opportunity).where(Opportunity.status!="Closed")).all():
         for k in parts(o.skills): demand[k]=demand.get(k,0)+1
     return {"students":students,"profiles":profiles,"profile_completion":round(profiles/students*100) if students else 0,"open_opportunities":opportunities,"applications":apps,"selected":selected,"top_student_skills":sorted(supply.items(),key=lambda x:x[1],reverse=True)[:8],"industry_demand":sorted(demand.items(),key=lambda x:x[1],reverse=True)[:8]}
 @app.get("/api/institution/reports")
@@ -516,7 +574,7 @@ def _create_embedding(text_value):
 def _index_opportunity(o,s):
     if not PGVECTOR_ENABLED: return False
     emb=_create_embedding(_embedding_text(o.title,o.description,parts(o.skills),o.location))
-    if not emb: return False
+    if emb is None or len(emb) != 1536: return False
     doc=s.scalar(select(SemanticDocument).where(
         SemanticDocument.entity_type=="opportunity",
         SemanticDocument.entity_id==str(o.id)))
@@ -534,13 +592,14 @@ def _index_opportunity(o,s):
 def semantic_search(q:str,limit:int=10,s:Session=Depends(db)):
     limit=max(1,min(limit,30))
     if not (PGVECTOR_ENABLED and OPENAI_API_KEY):
-        rows=list(s.scalars(select(Opportunity).where(Opportunity.status!="Closed").order_by(Opportunity.id.desc()).limit(limit)).all())
+        rows=s.scalars(select(Opportunity).where(Opportunity.status!="Closed").order_by(Opportunity.id.desc()))
         terms={norm(x) for x in re.findall(r"[A-Za-z0-9+#.]+",q)}
         ranked=[]
         for o in rows:
-            hay={norm(x) for x in [o.title,o.provider,o.location,*parts(o.skills)]}
+            words = re.findall(r"[A-Za-z0-9+#.]+", " ".join([o.title, o.provider, o.location, o.skills]))
+            hay = {norm(x) for x in words + parts(o.skills)}
             ranked.append((len(terms & hay),o))
-        return {"enabled":False,"message":"Semantic search is ready but needs OPENAI_API_KEY and pgvector.","items":[op(o) for _,o in sorted(ranked,key=lambda x:x[0],reverse=True)]}
+        return {"enabled":False,"message":"Semantic search is ready but needs OPENAI_API_KEY and pgvector.","items":[op(o) for _,o in sorted(ranked,key=lambda x:x[0],reverse=True)[:limit]]}
     emb=_create_embedding(q)
     if not emb:
         raise HTTPException(503,"Embedding provider unavailable")
@@ -573,9 +632,12 @@ def notification_read_all(u:User=Depends(current),s:Session=Depends(db)):
     return {"ok":True}
 
 @app.get("/api/notifications/stream")
-async def notification_stream(u:User=Depends(current)):
+async def notification_stream(u:User=Depends(current), last_event_id:Optional[str]=Header(None), after:int=0):
     async def events():
-        last_id=0
+        try:
+            last_id=max(0, int(last_event_id or after))
+        except ValueError:
+            last_id=max(0, after)
         for _ in range(20):
             with SessionLocal() as s:
                 rows=s.scalars(select(Notification).where(Notification.user_id==u.id,Notification.id>last_id).order_by(Notification.id.asc()).limit(20)).all()
@@ -594,6 +656,7 @@ def seed(s:Session=Depends(db)):
             s.add(Opportunity(title=x[0],type=x[1],provider=x[2],location=x[3],skills=", ".join(x[4]),description="Industry-aligned opportunity for SkillBridge participants."))
     # Keep the student marketplace useful on a fresh deployment. These are
     # clearly labeled demo opportunities until a licensed live jobs feed is configured.
+    s.flush()
     existing_op_count=s.scalar(select(func.count(Opportunity.id))) or 0
     if existing_op_count < 120:
         tracks=[
@@ -634,4 +697,4 @@ try:
     with SessionLocal() as _startup_session:
         seed(_startup_session)
 except Exception as _seed_error:
-    print(f"Startup seed skipped: {_seed_error}")
+    print("Startup seed skipped:", type(_seed_error).__name__)
