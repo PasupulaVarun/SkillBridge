@@ -52,7 +52,7 @@ async function submitAuth(event){
 }
 async function enter(user){state.user=user;state.role=user.role;state.page="Dashboard";$("landing").classList.add("hidden");$("login").classList.add("hidden");$("app").classList.remove("hidden");shell();state.opportunities=[];await loadBackendData();startNotificationStream();await render()}
 function shell(){$("rolePill").textContent=state.role.toUpperCase();const n=state.user?.name||"User";$("userName").textContent=n;$("userRole").textContent=state.role;$("avatar").textContent=n[0].toUpperCase();$("sideNav").innerHTML=navs[state.role].map(x=>`<button class="${x===state.page?"active":""}" onclick="go('${x}')">${x}</button>`).join("")}
-async function logout(){try{await apiPost("/auth/logout",{})}catch{}if(notificationSource){notificationSource.close();notificationSource=null}state.user=null;state.profile=null;state.recommendations=[];state.applications=[];state.enrollments=[];state.portfolio=[];state.notifications=[];localStorage.removeItem("skillbridge_user");localStorage.removeItem("skillbridge_token");showLanding()}
+async function logout(){ciClearSession();try{await apiPost("/auth/logout",{})}catch{}if(notificationSource){notificationSource.close();notificationSource=null}state.user=null;state.profile=null;state.recommendations=[];state.applications=[];state.enrollments=[];state.portfolio=[];state.notifications=[];localStorage.removeItem("skillbridge_user");localStorage.removeItem("skillbridge_token");showLanding()}
 async function boot(){setAuthMode("login");try{const u=await apiGet("/auth/me");localStorage.setItem("skillbridge_user",JSON.stringify(u));await enter(u)}catch{localStorage.removeItem("skillbridge_user")}}
 let notificationSource=null;
 function startNotificationStream(){

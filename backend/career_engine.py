@@ -23,7 +23,10 @@ def extract_resume_text(filename,raw):
   except UnicodeDecodeError:raise ValueError("Text resume must be UTF-8 encoded.")
  if filename.endswith(".docx"):
   try:
-   with zipfile.ZipFile(io.BytesIO(raw)) as z:root=ET.fromstring(z.read("word/document.xml"))
+   with zipfile.ZipFile(io.BytesIO(raw)) as z:
+    doc=z.getinfo("word/document.xml")
+    if doc.file_size>8*1024*1024: raise ValueError("Resume document is too large")
+    root=ET.fromstring(z.read(doc))
    return " ".join(x.text or "" for x in root.iter() if x.tag.endswith("}t"))
   except Exception:raise ValueError("Could not read this DOCX. Re-save it and try again.")
  if filename.endswith(".pdf"):

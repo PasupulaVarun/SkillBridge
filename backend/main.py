@@ -13,14 +13,19 @@ try:
 except Exception:
     Vector = None
 
-RAW_DATABASE_URL=os.getenv("DATABASE_URL","").strip()
-# Render should inject a real postgres:// or postgresql:// URL. If an old/manual
-# deployment leaves a placeholder or malformed value, fall back safely to SQLite
-# instead of crashing during import. A valid DATABASE_URL always wins.
-if RAW_DATABASE_URL.startswith(("postgres://","postgresql://","sqlite:///")):
-    DATABASE_URL=RAW_DATABASE_URL
-else:
-    DATABASE_URL="sqlite:///./skillbridge.db"
+def database_url(raw):
+    """Use the installed psycopg 3 driver. Never silently switch databases."""
+    value = raw.strip()
+    if not value and not os.getenv("RENDER"):
+        return "sqlite:///./skillbridge.db"
+    if value.startswith(("postgres://", "postgresql://")):
+        return "postgresql+psycopg://" + value.split("://", 1)[1]
+    if value.startswith(("postgresql+psycopg://", "sqlite:///")):
+        return value
+    raise RuntimeError("Set DATABASE_URL to a PostgreSQL or SQLite connection URL")
+
+
+DATABASE_URL = database_url(os.getenv("DATABASE_URL", ""))
 engine=create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread":False} if DATABASE_URL.startswith("sqlite") else {},
@@ -66,12 +71,12 @@ class Collaboration(Base):
     __tablename__="collaborations"; id:Mapped[int]=mapped_column(Integer,primary_key=True); title:Mapped[str]=mapped_column(String(200)); kind:Mapped[str]=mapped_column(String(60)); provider:Mapped[str]=mapped_column(String(200)); description:Mapped[str]=mapped_column(Text,default=""); target_role:Mapped[str]=mapped_column(String(40),default="All"); status:Mapped[str]=mapped_column(String(40),default="Open")
 PGVECTOR_ENABLED=False
 try:
-    if DATABASE_URL.startswith(("postgres://","postgresql://")):
+    if engine.dialect.name == "postgresql":
         with engine.begin() as _conn:
             _conn.execute(sql_text("CREATE EXTENSION IF NOT EXISTS vector"))
         PGVECTOR_ENABLED = Vector is not None
 except Exception as _vector_error:
-    print(f"pgvector unavailable: {_vector_error}")
+    print("pgvector unavailable:", type(_vector_error).__name__)
 
 class Notification(Base):
     __tablename__="notifications"
@@ -113,11 +118,15 @@ Base.metadata.create_all(engine)
 
 app=FastAPI(title="SkillBridge API",version="2.0.0")
 FRONTEND_ORIGIN=os.getenv("FRONTEND_ORIGIN","").strip()
-ALLOWED_ORIGINS=[x.strip() for x in FRONTEND_ORIGIN.split(",") if x.strip()] or ["http://localhost:5500","http://127.0.0.1:5500"]
-# Production frontend may run on Render or Vercel. Keep explicit configured
-# origins preferred, while allowing the platform preview/production hosts.
-ALLOWED_ORIGIN_REGEX=r"^https://([a-z0-9-]+\.)*(onrender\.com|vercel\.app)$"
-app.add_middleware(CORSMiddleware,allow_origins=ALLOWED_ORIGINS,allow_origin_regex=ALLOWED_ORIGIN_REGEX,allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+ALLOWED_ORIGINS = [origin.strip().rstrip("/") for origin in FRONTEND_ORIGIN.split(",")
+                   if origin.strip() and origin.strip() != "*"]
+ALLOWED_ORIGINS.extend([
+    "https://skill-bridge-git-feature-ai-career-intell-e1adad-skill-bridge10.vercel.app",
+])
+if not os.getenv("RENDER"):
+    ALLOWED_ORIGINS.extend(["http://localhost:5500", "http://127.0.0.1:5500"])
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT", "PATCH"], allow_headers=["*"])
 ROLES={"Student","Academician","Industry","Institution"}
 
 def db():
@@ -216,7 +225,11 @@ def op(o):
 def prof(p): return {"technical_score":p.technical_score,"soft_score":p.soft_score,"strengths":parts(p.strengths),"gaps":parts(p.gaps),"skills":parts(p.skills),"interests":parts(p.interests)}
 
 @app.get("/api/health")
-def health(): return {"status":"ok","service":"SkillBridge API","version":"2.0.0"}
+def health(s: Session = Depends(db)):
+    s.execute(sql_text("SELECT 1"))
+    return {"status": "ok", "service": "SkillBridge API", "version": app.version,
+            "revision": os.getenv("RENDER_GIT_COMMIT", "local"),
+            "database": engine.dialect.name, "vector": PGVECTOR_ENABLED}
 
 @app.post("/api/auth/register",status_code=201)
 def register(x:Register,s:Session=Depends(db)):

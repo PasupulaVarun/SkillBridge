@@ -1,14 +1,5 @@
-// A staging API can be selected on a preview URL with ?api=https%3A%2F%2F<service>.onrender.com%2Fapi.
-try {
-  const stagingApi = new URLSearchParams(window.location.search).get("api");
-  if (stagingApi) {
-    const parsedApi = new URL(stagingApi);
-    if (parsedApi.protocol === "https:" && parsedApi.hostname === "skillbridge-api-staging.onrender.com" && parsedApi.pathname === "/api") {
-      window.SKILLBRIDGE_API = parsedApi.origin + "/api";
-    }
-  }
-} catch {}
-window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || 'https://skillbridge-api-98h0.onrender.com/api';
+// This isolated Phase 3 preview must never send test accounts or uploads to production.
+window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || 'https://skillbridge-api-staging-u8hf.onrender.com/api';
 function authHeaders(){try{const token=localStorage.getItem('skillbridge_token');return token?{Authorization:`Bearer ${token}`}:{};}catch{return {}}}
 async function apiRequest(path,options={}){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);try{const r=await fetch(window.SKILLBRIDGE_API+path,{credentials:'include',...options,signal:options.signal||controller.signal,headers:{'Content-Type':'application/json',...authHeaders(),...(options.headers||{})}});if(!r.ok){let m='Request failed ('+r.status+')';try{m=(await r.json()).detail||m}catch{}throw new Error(m)}return r.status===204?null:await r.json()}catch(e){if(e.name==='AbortError')throw new Error('The SkillBridge API took too long to respond. The server may be waking up; please try again.');if(e instanceof TypeError)throw new Error('Cannot reach the SkillBridge API. Check the backend deployment and CORS configuration, then try again.');throw e}finally{clearTimeout(timeout)}}
 const apiGet=p=>apiRequest(p);const apiPost=(p,b)=>apiRequest(p,{method:'POST',body:JSON.stringify(b)});const apiPut=(p,b)=>apiRequest(p,{method:'PUT',body:JSON.stringify(b)});const apiPatch=(p,b)=>apiRequest(p,{method:'PATCH',body:JSON.stringify(b)});
