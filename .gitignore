@@ -8,3 +8,5 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+dist/
+.pytest_cache/

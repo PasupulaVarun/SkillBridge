@@ -1,0 +1,16 @@
+{
+  "buildCommand": "mkdir -p dist && cp index.html styles.css landing.css api.js app.js enhancements.js market.js landing.js dist/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://skillbridge-api-98h0.onrender.com/api/:path*" }
+  ],
+  "headers": [
+    { "source": "/api/:path*", "headers": [
+      { "key": "Cache-Control", "value": "private, no-store" }
+    ] },
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] }
+  ]
+}

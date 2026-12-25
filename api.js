@@ -1,6 +1,55 @@
-window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || 'https://skillbridge-api-98h0.onrender.com/api';
-function authHeaders(){try{const token=localStorage.getItem('skillbridge_token');return token?{Authorization:`Bearer ${token}`}:{};}catch{return {}}}
-async function apiRequest(path,options={}){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);try{const r=await fetch(window.SKILLBRIDGE_API+path,{credentials:'include',...options,signal:options.signal||controller.signal,headers:{'Content-Type':'application/json',...authHeaders(),...(options.headers||{})}});if(!r.ok){let m='Request failed ('+r.status+')';try{m=(await r.json()).detail||m}catch{}throw new Error(m)}return r.status===204?null:await r.json()}catch(e){if(e.name==='AbortError')throw new Error('The SkillBridge API took too long to respond. The server may be waking up; please try again.');if(e instanceof TypeError)throw new Error('Cannot reach the SkillBridge API. Check the backend deployment and CORS configuration, then try again.');throw e}finally{clearTimeout(timeout)}}
-const apiGet=p=>apiRequest(p);const apiPost=(p,b)=>apiRequest(p,{method:'POST',body:JSON.stringify(b)});const apiPut=(p,b)=>apiRequest(p,{method:'PUT',body:JSON.stringify(b)});const apiPatch=(p,b)=>apiRequest(p,{method:'PATCH',body:JSON.stringify(b)});
-async function loadBackendDataLegacy(){try{const o=await apiGet('/opportunities/all');state.opportunities=o.map(normalizeOpportunity);if(state.role==='Student'){const [r,a,p,l,port,c]=await Promise.all([apiGet('/recommendations'),apiGet('/applications/me'),apiGet('/skill-profiles/me'),apiGet('/learning/me'),apiGet('/portfolio'),apiGet('/collaborations?role_name=Student')]);state.recommendations=r.map(normalizeOpportunity);state.applications=a;state.profile=p;state.enrollments=l;state.portfolio=port;state.collaborations=c}state.backendOnline=true;await render();}catch(e){state.backendOnline=false;console.warn('Backend unavailable; demo fallback',e)}}
-function normalizeOpportunity(o){return {...o,skills:Array.isArray(o.skills)?o.skills.join(' · '):String(o.skills||''),match:Number(o.match??0)}}
+// Vercel proxies /api so the HttpOnly session works with third-party cookies blocked.
+const onVercel = location.hostname.endsWith(".vercel.app");
+const localHost = ["localhost", "127.0.0.1"].includes(location.hostname);
+window.SKILLBRIDGE_API = window.SKILLBRIDGE_API || (onVercel ? "/api" :
+  localHost ? "http://127.0.0.1:8000/api" : "https://skillbridge-api-98h0.onrender.com/api");
+const sameOriginApi = new URL(window.SKILLBRIDGE_API,location.href).origin === location.origin;
+let tabToken = "";
+try {
+  // Remove credentials left by older builds. Only separate-origin hosts need a fallback.
+  localStorage.removeItem("skillbridge_token");
+  localStorage.removeItem("skillbridge_user");
+  if (!sameOriginApi) tabToken = sessionStorage.getItem("skillbridge_session") || "";
+} catch {}
+function setTabToken(token) {
+  tabToken = sameOriginApi ? "" : token || "";
+  try {
+    if (tabToken) sessionStorage.setItem("skillbridge_session",tabToken);
+    else sessionStorage.removeItem("skillbridge_session");
+  } catch {}
+}
+async function apiRequest(path,options={}) {
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),65000);
+  const currentAccount = state.user;
+  const headers = {...options.headers};
+  if (options.body) headers["Content-Type"]="application/json";
+  if (tabToken) headers.Authorization="Bearer "+tabToken;
+  try {
+    const response = await fetch(window.SKILLBRIDGE_API+path,{
+      credentials:"include",cache:"no-store",...options,signal:controller.signal,headers
+    });
+    if (!response.ok) {
+      let detail;
+      try { detail = (await response.json()).detail; } catch {}
+      if (Array.isArray(detail)) detail=detail.map(item=>item.msg).join(" ");
+      if (response.status===401 && currentAccount && currentAccount===state.user && !path.startsWith("/auth/")) {
+        endSession();
+        openLogin();
+        toast("Your session expired. Please sign in again.");
+      }
+      const error = new Error(detail || "Request failed ("+response.status+")");
+      error.status=response.status;
+      throw error;
+    }
+    return response.status===204 ? null : await response.json();
+  } catch (err) {
+    if (err.name==="AbortError") throw new Error("The server took too long to respond. Please try again.");
+    if (err instanceof TypeError) throw new Error("Cannot reach SkillBridge. Check your connection and try again.");
+    throw err;
+  } finally { clearTimeout(timer); }
+}
+const apiGet=path=>apiRequest(path);
+const apiPost=(path,body)=>apiRequest(path,{method:"POST",body:JSON.stringify(body)});
+const apiPut=(path,body)=>apiRequest(path,{method:"PUT",body:JSON.stringify(body)});
+const apiPatch=(path,body)=>apiRequest(path,{method:"PATCH",body:JSON.stringify(body)});

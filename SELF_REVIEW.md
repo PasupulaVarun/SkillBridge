@@ -1,4 +1,6 @@
-# SkillBridge Release Review
+# SkillBridge release history
+
+These notes describe earlier builds. For current setup, authentication and verification steps see README.md. Use the live revision and test results to verify a deployment.
 
 ## v11 Persistence + security
 - User records persist in PostgreSQL through SQLAlchemy.

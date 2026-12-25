@@ -17,9 +17,8 @@ services:
     name: skillbridge-frontend
     runtime: static
     rootDir: .
-    buildCommand: ""
-    staticPublishPath: .
-    plan: free
+    buildCommand: mkdir -p dist && cp index.html styles.css landing.css api.js app.js enhancements.js market.js landing.js dist/
+    staticPublishPath: dist
     headers:
       - path: /*
         name: Cache-Control
